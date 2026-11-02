@@ -1,0 +1,470 @@
+route,trip,order,segment_id,reversed
+T1A,Monmouth -> The Bluffs,0,S000-0,True
+T1A,Monmouth -> The Bluffs,1,S001-0,False
+T1A,Monmouth -> The Bluffs,2,S002-0,False
+T1A,Monmouth -> The Bluffs,3,S003-1,True
+T1A,Monmouth -> The Bluffs,4,S003-0,True
+T1A,Monmouth -> The Bluffs,5,S004-0,False
+T1A,Monmouth -> The Bluffs,6,S005-0,True
+T1A,Monmouth -> The Bluffs,7,S006-2,True
+T1A,Monmouth -> The Bluffs,8,S006-1,True
+T1A,Monmouth -> The Bluffs,9,S006-0,True
+T1A,Monmouth -> The Bluffs,10,S007-0,True
+T1A,Monmouth -> The Bluffs,11,S008-0,False
+T1A,Monmouth -> The Bluffs,12,S009-0,False
+T1A,Monmouth -> The Bluffs,13,S010-0,True
+T1A,Monmouth -> The Bluffs,14,S011-0,False
+T1B,Monmouth -> The Bluffs,0,S013-0,True
+T1B,Monmouth -> The Bluffs,1,S014-0,True
+T1B,Monmouth -> The Bluffs,2,S015-0,False
+T1B,Monmouth -> The Bluffs,3,S016-0,False
+T1B,Monmouth -> The Bluffs,4,S016-1,False
+T1B,Monmouth -> The Bluffs,5,S016-2,False
+T1B,Monmouth -> The Bluffs,6,S016-3,False
+T1B,Monmouth -> The Bluffs,7,S017-2,True
+T1B,Monmouth -> The Bluffs,8,S017-1,True
+T1B,Monmouth -> The Bluffs,9,S017-0,True
+T1B,Monmouth -> The Bluffs,10,S018-0,False
+T1B,Monmouth -> The Bluffs,11,S018-1,False
+T1B,Monmouth -> The Bluffs,12,S018-2,False
+T1B,Monmouth -> The Bluffs,13,S018-3,False
+T1B,Monmouth -> The Bluffs,14,S018-4,False
+T1B,Monmouth -> The Bluffs,15,S018-5,False
+T1B,Monmouth -> The Bluffs,16,S019-0,False
+T1B,Monmouth -> The Bluffs,17,S019-1,False
+T1B,Monmouth -> The Bluffs,18,S019-2,False
+T1B,Monmouth -> The Bluffs,19,S019-3,False
+T1B,Monmouth -> The Bluffs,20,S019-4,False
+T1B,Monmouth -> The Bluffs,21,S019-5,False
+T1B,Monmouth -> The Bluffs,22,S019-6,False
+T1B,Monmouth -> The Bluffs,23,S009-0,False
+T1B,Monmouth -> The Bluffs,24,S010-0,True
+T1B,Monmouth -> The Bluffs,25,S011-0,False
+T2A,The Bluffs -> Monmouth,0,S012-0,False
+T2A,The Bluffs -> Monmouth,1,S020-0,True
+T2A,The Bluffs -> Monmouth,2,S021-0,True
+T2A,The Bluffs -> Monmouth,3,S022-0,False
+T2A,The Bluffs -> Monmouth,4,S022-1,False
+T2A,The Bluffs -> Monmouth,5,S007-0,False
+T2A,The Bluffs -> Monmouth,6,S023-2,True
+T2A,The Bluffs -> Monmouth,7,S023-1,True
+T2A,The Bluffs -> Monmouth,8,S023-0,True
+T2A,The Bluffs -> Monmouth,9,S005-0,False
+T2A,The Bluffs -> Monmouth,10,S004-0,True
+T2A,The Bluffs -> Monmouth,11,S003-0,False
+T2A,The Bluffs -> Monmouth,12,S003-1,False
+T2A,The Bluffs -> Monmouth,13,S002-0,True
+T2A,The Bluffs -> Monmouth,14,S001-0,True
+T2A,The Bluffs -> Monmouth,15,S024-0,True
+T2B,The Bluffs -> Monmouth,0,S025-0,True
+T2B,The Bluffs -> Monmouth,1,S026-0,False
+T2B,The Bluffs -> Monmouth,2,S027-0,True
+T2B,The Bluffs -> Monmouth,3,S010-0,False
+T2B,The Bluffs -> Monmouth,4,S009-0,True
+T2B,The Bluffs -> Monmouth,5,S008-0,True
+T2B,The Bluffs -> Monmouth,6,S007-0,False
+T2B,The Bluffs -> Monmouth,7,S023-2,True
+T2B,The Bluffs -> Monmouth,8,S023-1,True
+T2B,The Bluffs -> Monmouth,9,S023-0,True
+T2B,The Bluffs -> Monmouth,10,S005-0,False
+T2B,The Bluffs -> Monmouth,11,S004-0,True
+T2B,The Bluffs -> Monmouth,12,S003-0,False
+T2B,The Bluffs -> Monmouth,13,S003-1,False
+T2B,The Bluffs -> Monmouth,14,S002-0,True
+T2B,The Bluffs -> Monmouth,15,S001-0,True
+T2B,The Bluffs -> Monmouth,16,S024-0,True
+T2C,The Bluffs -> Monmouth,0,S025-0,True
+T2C,The Bluffs -> Monmouth,1,S026-0,False
+T2C,The Bluffs -> Monmouth,2,S027-0,True
+T2C,The Bluffs -> Monmouth,3,S010-0,False
+T2C,The Bluffs -> Monmouth,4,S009-0,True
+T2C,The Bluffs -> Monmouth,5,S008-0,True
+T2C,The Bluffs -> Monmouth,6,S007-0,False
+T2C,The Bluffs -> Monmouth,7,S023-2,True
+T2C,The Bluffs -> Monmouth,8,S023-1,True
+T2C,The Bluffs -> Monmouth,9,S023-0,True
+T2C,The Bluffs -> Monmouth,10,S005-0,False
+T2C,The Bluffs -> Monmouth,11,S004-0,True
+T2C,The Bluffs -> Monmouth,12,S003-0,False
+T2C,The Bluffs -> Monmouth,13,S003-1,False
+T2C,The Bluffs -> Monmouth,14,S028-1,True
+T2C,The Bluffs -> Monmouth,15,S028-0,True
+T2C,The Bluffs -> Monmouth,16,S029-0,False
+T2C,The Bluffs -> Monmouth,17,S029-1,False
+T2C,The Bluffs -> Monmouth,18,S030-0,True
+T2C,The Bluffs -> Monmouth,19,S015-0,False
+T2C,The Bluffs -> Monmouth,20,S031-0,True
+T2C,The Bluffs -> Monmouth,21,S013-0,False
+T3A,Monmouth -> Target,0,S013-0,True
+T3A,Monmouth -> Target,1,S014-0,True
+T3A,Monmouth -> Target,2,S030-0,False
+T3A,Monmouth -> Target,3,S029-1,True
+T3A,Monmouth -> Target,4,S029-0,True
+T3A,Monmouth -> Target,5,S032-2,True
+T3A,Monmouth -> Target,6,S032-1,True
+T3A,Monmouth -> Target,7,S032-0,True
+T3A,Monmouth -> Target,8,S033-0,False
+T3A,Monmouth -> Target,9,S033-1,False
+T3A,Monmouth -> Target,10,S033-2,False
+T3A,Monmouth -> Target,11,S033-3,False
+T3A,Monmouth -> Target,12,S034-0,False
+T3A,Monmouth -> Target,13,S034-1,False
+T3A,Monmouth -> Target,14,S034-2,False
+T3A,Monmouth -> Target,15,S034-3,False
+T3A,Monmouth -> Target,16,S035-0,False
+T3A,Monmouth -> Target,17,S035-1,False
+T3A,Monmouth -> Target,18,S035-2,False
+T3A,Monmouth -> Target,19,S035-3,False
+T3A,Monmouth -> Target,20,S035-4,False
+T3A,Monmouth -> Target,21,S035-5,False
+T3A,Monmouth -> Target,22,S035-6,False
+T3A,Monmouth -> Target,23,S035-7,False
+T3A,Monmouth -> Target,24,S035-8,False
+T3A,Monmouth -> Target,25,S036-0,False
+T3B,Monmouth -> Target,0,S013-0,True
+T3B,Monmouth -> Target,1,S014-0,True
+T3B,Monmouth -> Target,2,S030-0,False
+T3B,Monmouth -> Target,3,S037-2,True
+T3B,Monmouth -> Target,4,S037-1,True
+T3B,Monmouth -> Target,5,S037-0,True
+T3B,Monmouth -> Target,6,S038-0,False
+T3B,Monmouth -> Target,7,S038-1,False
+T3B,Monmouth -> Target,8,S038-2,False
+T3B,Monmouth -> Target,9,S039-0,False
+T3B,Monmouth -> Target,10,S040-0,False
+T3B,Monmouth -> Target,11,S040-1,False
+T3B,Monmouth -> Target,12,S040-2,False
+T3B,Monmouth -> Target,13,S040-3,False
+T3B,Monmouth -> Target,14,S035-0,False
+T3B,Monmouth -> Target,15,S035-1,False
+T3B,Monmouth -> Target,16,S035-2,False
+T3B,Monmouth -> Target,17,S035-3,False
+T3B,Monmouth -> Target,18,S035-4,False
+T3B,Monmouth -> Target,19,S035-5,False
+T3B,Monmouth -> Target,20,S035-6,False
+T3B,Monmouth -> Target,21,S035-7,False
+T3B,Monmouth -> Target,22,S035-8,False
+T3B,Monmouth -> Target,23,S036-0,False
+T3C,Monmouth -> Target,0,S013-0,True
+T3C,Monmouth -> Target,1,S014-0,True
+T3C,Monmouth -> Target,2,S030-0,False
+T3C,Monmouth -> Target,3,S029-1,True
+T3C,Monmouth -> Target,4,S029-0,True
+T3C,Monmouth -> Target,5,S032-2,True
+T3C,Monmouth -> Target,6,S032-1,True
+T3C,Monmouth -> Target,7,S032-0,True
+T3C,Monmouth -> Target,8,S039-0,False
+T3C,Monmouth -> Target,9,S041-0,False
+T3C,Monmouth -> Target,10,S041-1,False
+T3C,Monmouth -> Target,11,S041-2,False
+T3C,Monmouth -> Target,12,S041-3,False
+T3C,Monmouth -> Target,13,S041-4,False
+T3C,Monmouth -> Target,14,S041-5,False
+T3C,Monmouth -> Target,15,S041-6,False
+T3C,Monmouth -> Target,16,S041-7,False
+T3C,Monmouth -> Target,17,S041-8,False
+T3C,Monmouth -> Target,18,S041-9,False
+T3C,Monmouth -> Target,19,S041-10,False
+T3C,Monmouth -> Target,20,S041-11,False
+T3C,Monmouth -> Target,21,S041-12,False
+T3C,Monmouth -> Target,22,S041-13,False
+T3C,Monmouth -> Target,23,S042-0,True
+T3C,Monmouth -> Target,24,S036-0,False
+T4A,Target -> Monmouth,0,S036-1,False
+T4A,Target -> Monmouth,1,S043-0,False
+T4A,Target -> Monmouth,2,S043-1,False
+T4A,Target -> Monmouth,3,S043-2,False
+T4A,Target -> Monmouth,4,S043-3,False
+T4A,Target -> Monmouth,5,S043-4,False
+T4A,Target -> Monmouth,6,S043-5,False
+T4A,Target -> Monmouth,7,S043-6,False
+T4A,Target -> Monmouth,8,S043-7,False
+T4A,Target -> Monmouth,9,S044-2,True
+T4A,Target -> Monmouth,10,S044-1,True
+T4A,Target -> Monmouth,11,S044-0,True
+T4A,Target -> Monmouth,12,S040-3,True
+T4A,Target -> Monmouth,13,S040-2,True
+T4A,Target -> Monmouth,14,S040-1,True
+T4A,Target -> Monmouth,15,S040-0,True
+T4A,Target -> Monmouth,16,S039-0,True
+T4A,Target -> Monmouth,17,S032-0,False
+T4A,Target -> Monmouth,18,S032-1,False
+T4A,Target -> Monmouth,19,S032-2,False
+T4A,Target -> Monmouth,20,S028-0,False
+T4A,Target -> Monmouth,21,S028-1,False
+T4A,Target -> Monmouth,22,S002-0,True
+T4A,Target -> Monmouth,23,S001-0,True
+T4A,Target -> Monmouth,24,S024-0,True
+T4B,Target -> Monmouth,0,S036-0,True
+T4B,Target -> Monmouth,1,S035-8,True
+T4B,Target -> Monmouth,2,S035-7,True
+T4B,Target -> Monmouth,3,S035-6,True
+T4B,Target -> Monmouth,4,S035-5,True
+T4B,Target -> Monmouth,5,S035-4,True
+T4B,Target -> Monmouth,6,S035-3,True
+T4B,Target -> Monmouth,7,S035-2,True
+T4B,Target -> Monmouth,8,S035-1,True
+T4B,Target -> Monmouth,9,S035-0,True
+T4B,Target -> Monmouth,10,S034-3,True
+T4B,Target -> Monmouth,11,S034-2,True
+T4B,Target -> Monmouth,12,S034-1,True
+T4B,Target -> Monmouth,13,S034-0,True
+T4B,Target -> Monmouth,14,S033-3,True
+T4B,Target -> Monmouth,15,S033-2,True
+T4B,Target -> Monmouth,16,S033-1,True
+T4B,Target -> Monmouth,17,S033-0,True
+T4B,Target -> Monmouth,18,S032-0,False
+T4B,Target -> Monmouth,19,S032-1,False
+T4B,Target -> Monmouth,20,S032-2,False
+T4B,Target -> Monmouth,21,S028-0,False
+T4B,Target -> Monmouth,22,S028-1,False
+T4B,Target -> Monmouth,23,S002-0,True
+T4B,Target -> Monmouth,24,S001-0,True
+T4B,Target -> Monmouth,25,S024-0,True
+T4C,Target -> Monmouth,0,S036-0,True
+T4C,Target -> Monmouth,1,S042-0,False
+T4C,Target -> Monmouth,2,S041-13,True
+T4C,Target -> Monmouth,3,S041-12,True
+T4C,Target -> Monmouth,4,S041-11,True
+T4C,Target -> Monmouth,5,S041-10,True
+T4C,Target -> Monmouth,6,S041-9,True
+T4C,Target -> Monmouth,7,S041-8,True
+T4C,Target -> Monmouth,8,S041-7,True
+T4C,Target -> Monmouth,9,S041-6,True
+T4C,Target -> Monmouth,10,S041-5,True
+T4C,Target -> Monmouth,11,S041-4,True
+T4C,Target -> Monmouth,12,S041-3,True
+T4C,Target -> Monmouth,13,S041-2,True
+T4C,Target -> Monmouth,14,S041-1,True
+T4C,Target -> Monmouth,15,S041-0,True
+T4C,Target -> Monmouth,16,S039-0,True
+T4C,Target -> Monmouth,17,S032-0,False
+T4C,Target -> Monmouth,18,S032-1,False
+T4C,Target -> Monmouth,19,S032-2,False
+T4C,Target -> Monmouth,20,S028-0,False
+T4C,Target -> Monmouth,21,S028-1,False
+T4C,Target -> Monmouth,22,S002-0,True
+T4C,Target -> Monmouth,23,S001-0,True
+T4C,Target -> Monmouth,24,S024-0,True
+T5A,Monmouth -> Johnny Mac's,0,S000-0,True
+T5A,Monmouth -> Johnny Mac's,1,S001-0,False
+T5A,Monmouth -> Johnny Mac's,2,S002-0,False
+T5A,Monmouth -> Johnny Mac's,3,S003-1,True
+T5A,Monmouth -> Johnny Mac's,4,S003-0,True
+T5A,Monmouth -> Johnny Mac's,5,S045-0,False
+T5A,Monmouth -> Johnny Mac's,6,S045-1,False
+T5A,Monmouth -> Johnny Mac's,7,S045-2,False
+T5A,Monmouth -> Johnny Mac's,8,S045-3,False
+T5A,Monmouth -> Johnny Mac's,9,S045-4,False
+T5A,Monmouth -> Johnny Mac's,10,S045-5,False
+T5A,Monmouth -> Johnny Mac's,11,S046-0,False
+T5A,Monmouth -> Johnny Mac's,12,S046-1,False
+T5A,Monmouth -> Johnny Mac's,13,S046-2,False
+T5A,Monmouth -> Johnny Mac's,14,S046-3,False
+T5A,Monmouth -> Johnny Mac's,15,S047-8,True
+T5A,Monmouth -> Johnny Mac's,16,S047-7,True
+T5A,Monmouth -> Johnny Mac's,17,S047-6,True
+T5A,Monmouth -> Johnny Mac's,18,S047-5,True
+T5A,Monmouth -> Johnny Mac's,19,S047-4,True
+T5A,Monmouth -> Johnny Mac's,20,S047-3,True
+T5A,Monmouth -> Johnny Mac's,21,S047-2,True
+T5A,Monmouth -> Johnny Mac's,22,S047-1,True
+T5A,Monmouth -> Johnny Mac's,23,S047-0,True
+T5A,Monmouth -> Johnny Mac's,24,S048-0,False
+T5A,Monmouth -> Johnny Mac's,25,S048-1,False
+T5A,Monmouth -> Johnny Mac's,26,S048-2,False
+T5A,Monmouth -> Johnny Mac's,27,S048-3,False
+T5A,Monmouth -> Johnny Mac's,28,S048-4,False
+T5A,Monmouth -> Johnny Mac's,29,S048-5,False
+T5A,Monmouth -> Johnny Mac's,30,S049-0,True
+T5A,Monmouth -> Johnny Mac's,31,S050-0,False
+T5A,Monmouth -> Johnny Mac's,32,S051-0,False
+T5A,Monmouth -> Johnny Mac's,33,S052-0,False
+T5A,Monmouth -> Johnny Mac's,34,S052-1,False
+T5A,Monmouth -> Johnny Mac's,35,S052-2,False
+T5A,Monmouth -> Johnny Mac's,36,S053-0,False
+T5A,Monmouth -> Johnny Mac's,37,S053-1,False
+T5A,Monmouth -> Johnny Mac's,38,S053-2,False
+T5A,Monmouth -> Johnny Mac's,39,S053-3,False
+T5A,Monmouth -> Johnny Mac's,40,S053-4,False
+T5A,Monmouth -> Johnny Mac's,41,S053-5,False
+T5A,Monmouth -> Johnny Mac's,42,S053-6,False
+T5A,Monmouth -> Johnny Mac's,43,S053-7,False
+T5B,Monmouth -> Johnny Mac's,0,S013-0,True
+T5B,Monmouth -> Johnny Mac's,1,S014-0,True
+T5B,Monmouth -> Johnny Mac's,2,S030-0,False
+T5B,Monmouth -> Johnny Mac's,3,S037-2,True
+T5B,Monmouth -> Johnny Mac's,4,S037-1,True
+T5B,Monmouth -> Johnny Mac's,5,S037-0,True
+T5B,Monmouth -> Johnny Mac's,6,S054-0,False
+T5B,Monmouth -> Johnny Mac's,7,S054-1,False
+T5B,Monmouth -> Johnny Mac's,8,S054-2,False
+T5B,Monmouth -> Johnny Mac's,9,S054-3,False
+T5B,Monmouth -> Johnny Mac's,10,S054-4,False
+T5B,Monmouth -> Johnny Mac's,11,S054-5,False
+T5B,Monmouth -> Johnny Mac's,12,S054-6,False
+T5B,Monmouth -> Johnny Mac's,13,S054-7,False
+T5B,Monmouth -> Johnny Mac's,14,S054-8,False
+T5B,Monmouth -> Johnny Mac's,15,S054-9,False
+T5B,Monmouth -> Johnny Mac's,16,S054-10,False
+T5B,Monmouth -> Johnny Mac's,17,S054-11,False
+T5B,Monmouth -> Johnny Mac's,18,S054-12,False
+T5B,Monmouth -> Johnny Mac's,19,S054-13,False
+T5B,Monmouth -> Johnny Mac's,20,S054-14,False
+T5B,Monmouth -> Johnny Mac's,21,S054-15,False
+T5B,Monmouth -> Johnny Mac's,22,S054-16,False
+T5B,Monmouth -> Johnny Mac's,23,S054-17,False
+T5B,Monmouth -> Johnny Mac's,24,S054-18,False
+T5B,Monmouth -> Johnny Mac's,25,S054-19,False
+T5B,Monmouth -> Johnny Mac's,26,S054-20,False
+T5B,Monmouth -> Johnny Mac's,27,S054-21,False
+T5B,Monmouth -> Johnny Mac's,28,S055-0,False
+T5B,Monmouth -> Johnny Mac's,29,S055-1,False
+T5B,Monmouth -> Johnny Mac's,30,S055-2,False
+T5B,Monmouth -> Johnny Mac's,31,S056-0,False
+T5B,Monmouth -> Johnny Mac's,32,S056-1,False
+T5B,Monmouth -> Johnny Mac's,33,S056-2,False
+T5B,Monmouth -> Johnny Mac's,34,S057-0,True
+T5B,Monmouth -> Johnny Mac's,35,S058-0,True
+T5B,Monmouth -> Johnny Mac's,36,S053-0,False
+T5B,Monmouth -> Johnny Mac's,37,S053-1,False
+T5B,Monmouth -> Johnny Mac's,38,S053-2,False
+T5B,Monmouth -> Johnny Mac's,39,S053-3,False
+T5B,Monmouth -> Johnny Mac's,40,S053-4,False
+T5B,Monmouth -> Johnny Mac's,41,S053-5,False
+T5B,Monmouth -> Johnny Mac's,42,S053-6,False
+T5B,Monmouth -> Johnny Mac's,43,S053-7,False
+T6A,Johnny Mac's -> Monmouth,0,S053-7,True
+T6A,Johnny Mac's -> Monmouth,1,S053-6,True
+T6A,Johnny Mac's -> Monmouth,2,S053-5,True
+T6A,Johnny Mac's -> Monmouth,3,S053-4,True
+T6A,Johnny Mac's -> Monmouth,4,S053-3,True
+T6A,Johnny Mac's -> Monmouth,5,S053-2,True
+T6A,Johnny Mac's -> Monmouth,6,S053-1,True
+T6A,Johnny Mac's -> Monmouth,7,S053-0,True
+T6A,Johnny Mac's -> Monmouth,8,S052-2,True
+T6A,Johnny Mac's -> Monmouth,9,S052-1,True
+T6A,Johnny Mac's -> Monmouth,10,S052-0,True
+T6A,Johnny Mac's -> Monmouth,11,S051-0,True
+T6A,Johnny Mac's -> Monmouth,12,S050-0,True
+T6A,Johnny Mac's -> Monmouth,13,S049-0,False
+T6A,Johnny Mac's -> Monmouth,14,S048-5,True
+T6A,Johnny Mac's -> Monmouth,15,S048-4,True
+T6A,Johnny Mac's -> Monmouth,16,S048-3,True
+T6A,Johnny Mac's -> Monmouth,17,S048-2,True
+T6A,Johnny Mac's -> Monmouth,18,S048-1,True
+T6A,Johnny Mac's -> Monmouth,19,S048-0,True
+T6A,Johnny Mac's -> Monmouth,20,S059-8,True
+T6A,Johnny Mac's -> Monmouth,21,S059-7,True
+T6A,Johnny Mac's -> Monmouth,22,S059-6,True
+T6A,Johnny Mac's -> Monmouth,23,S059-5,True
+T6A,Johnny Mac's -> Monmouth,24,S059-4,True
+T6A,Johnny Mac's -> Monmouth,25,S059-3,True
+T6A,Johnny Mac's -> Monmouth,26,S059-2,True
+T6A,Johnny Mac's -> Monmouth,27,S059-1,True
+T6A,Johnny Mac's -> Monmouth,28,S059-0,True
+T6A,Johnny Mac's -> Monmouth,29,S046-3,True
+T6A,Johnny Mac's -> Monmouth,30,S046-2,True
+T6A,Johnny Mac's -> Monmouth,31,S046-1,True
+T6A,Johnny Mac's -> Monmouth,32,S046-0,True
+T6A,Johnny Mac's -> Monmouth,33,S045-5,True
+T6A,Johnny Mac's -> Monmouth,34,S045-4,True
+T6A,Johnny Mac's -> Monmouth,35,S045-3,True
+T6A,Johnny Mac's -> Monmouth,36,S045-2,True
+T6A,Johnny Mac's -> Monmouth,37,S045-1,True
+T6A,Johnny Mac's -> Monmouth,38,S045-0,True
+T6A,Johnny Mac's -> Monmouth,39,S003-0,False
+T6A,Johnny Mac's -> Monmouth,40,S003-1,False
+T6A,Johnny Mac's -> Monmouth,41,S002-0,True
+T6A,Johnny Mac's -> Monmouth,42,S001-0,True
+T6A,Johnny Mac's -> Monmouth,43,S024-0,True
+T6B,Johnny Mac's -> Monmouth,0,S053-7,True
+T6B,Johnny Mac's -> Monmouth,1,S053-6,True
+T6B,Johnny Mac's -> Monmouth,2,S053-5,True
+T6B,Johnny Mac's -> Monmouth,3,S053-4,True
+T6B,Johnny Mac's -> Monmouth,4,S053-3,True
+T6B,Johnny Mac's -> Monmouth,5,S053-2,True
+T6B,Johnny Mac's -> Monmouth,6,S053-1,True
+T6B,Johnny Mac's -> Monmouth,7,S053-0,True
+T6B,Johnny Mac's -> Monmouth,8,S058-0,False
+T6B,Johnny Mac's -> Monmouth,9,S060-0,True
+T6B,Johnny Mac's -> Monmouth,10,S056-2,True
+T6B,Johnny Mac's -> Monmouth,11,S056-1,True
+T6B,Johnny Mac's -> Monmouth,12,S056-0,True
+T6B,Johnny Mac's -> Monmouth,13,S061-0,False
+T6B,Johnny Mac's -> Monmouth,14,S061-1,False
+T6B,Johnny Mac's -> Monmouth,15,S048-5,True
+T6B,Johnny Mac's -> Monmouth,16,S048-4,True
+T6B,Johnny Mac's -> Monmouth,17,S048-3,True
+T6B,Johnny Mac's -> Monmouth,18,S048-2,True
+T6B,Johnny Mac's -> Monmouth,19,S048-1,True
+T6B,Johnny Mac's -> Monmouth,20,S048-0,True
+T6B,Johnny Mac's -> Monmouth,21,S059-8,True
+T6B,Johnny Mac's -> Monmouth,22,S059-7,True
+T6B,Johnny Mac's -> Monmouth,23,S059-6,True
+T6B,Johnny Mac's -> Monmouth,24,S059-5,True
+T6B,Johnny Mac's -> Monmouth,25,S059-4,True
+T6B,Johnny Mac's -> Monmouth,26,S059-3,True
+T6B,Johnny Mac's -> Monmouth,27,S059-2,True
+T6B,Johnny Mac's -> Monmouth,28,S059-1,True
+T6B,Johnny Mac's -> Monmouth,29,S059-0,True
+T6B,Johnny Mac's -> Monmouth,30,S046-3,True
+T6B,Johnny Mac's -> Monmouth,31,S046-2,True
+T6B,Johnny Mac's -> Monmouth,32,S046-1,True
+T6B,Johnny Mac's -> Monmouth,33,S046-0,True
+T6B,Johnny Mac's -> Monmouth,34,S045-5,True
+T6B,Johnny Mac's -> Monmouth,35,S045-4,True
+T6B,Johnny Mac's -> Monmouth,36,S045-3,True
+T6B,Johnny Mac's -> Monmouth,37,S045-2,True
+T6B,Johnny Mac's -> Monmouth,38,S045-1,True
+T6B,Johnny Mac's -> Monmouth,39,S045-0,True
+T6B,Johnny Mac's -> Monmouth,40,S003-0,False
+T6B,Johnny Mac's -> Monmouth,41,S003-1,False
+T6B,Johnny Mac's -> Monmouth,42,S002-0,True
+T6B,Johnny Mac's -> Monmouth,43,S001-0,True
+T6B,Johnny Mac's -> Monmouth,44,S024-0,True
+T6C,Johnny Mac's -> Monmouth,0,S053-7,True
+T6C,Johnny Mac's -> Monmouth,1,S053-6,True
+T6C,Johnny Mac's -> Monmouth,2,S053-5,True
+T6C,Johnny Mac's -> Monmouth,3,S053-4,True
+T6C,Johnny Mac's -> Monmouth,4,S053-3,True
+T6C,Johnny Mac's -> Monmouth,5,S053-2,True
+T6C,Johnny Mac's -> Monmouth,6,S053-1,True
+T6C,Johnny Mac's -> Monmouth,7,S053-0,True
+T6C,Johnny Mac's -> Monmouth,8,S058-0,False
+T6C,Johnny Mac's -> Monmouth,9,S060-0,True
+T6C,Johnny Mac's -> Monmouth,10,S056-2,True
+T6C,Johnny Mac's -> Monmouth,11,S056-1,True
+T6C,Johnny Mac's -> Monmouth,12,S056-0,True
+T6C,Johnny Mac's -> Monmouth,13,S055-2,True
+T6C,Johnny Mac's -> Monmouth,14,S055-1,True
+T6C,Johnny Mac's -> Monmouth,15,S055-0,True
+T6C,Johnny Mac's -> Monmouth,16,S054-21,True
+T6C,Johnny Mac's -> Monmouth,17,S054-20,True
+T6C,Johnny Mac's -> Monmouth,18,S054-19,True
+T6C,Johnny Mac's -> Monmouth,19,S054-18,True
+T6C,Johnny Mac's -> Monmouth,20,S054-17,True
+T6C,Johnny Mac's -> Monmouth,21,S054-16,True
+T6C,Johnny Mac's -> Monmouth,22,S054-15,True
+T6C,Johnny Mac's -> Monmouth,23,S054-14,True
+T6C,Johnny Mac's -> Monmouth,24,S054-13,True
+T6C,Johnny Mac's -> Monmouth,25,S054-12,True
+T6C,Johnny Mac's -> Monmouth,26,S054-11,True
+T6C,Johnny Mac's -> Monmouth,27,S054-10,True
+T6C,Johnny Mac's -> Monmouth,28,S054-9,True
+T6C,Johnny Mac's -> Monmouth,29,S054-8,True
+T6C,Johnny Mac's -> Monmouth,30,S054-7,True
+T6C,Johnny Mac's -> Monmouth,31,S054-6,True
+T6C,Johnny Mac's -> Monmouth,32,S054-5,True
+T6C,Johnny Mac's -> Monmouth,33,S054-4,True
+T6C,Johnny Mac's -> Monmouth,34,S054-3,True
+T6C,Johnny Mac's -> Monmouth,35,S054-2,True
+T6C,Johnny Mac's -> Monmouth,36,S054-1,True
+T6C,Johnny Mac's -> Monmouth,37,S054-0,True
+T6C,Johnny Mac's -> Monmouth,38,S037-0,False
+T6C,Johnny Mac's -> Monmouth,39,S037-1,False
+T6C,Johnny Mac's -> Monmouth,40,S037-2,False
+T6C,Johnny Mac's -> Monmouth,41,S030-0,True
+T6C,Johnny Mac's -> Monmouth,42,S015-0,False
+T6C,Johnny Mac's -> Monmouth,43,S031-0,True
+T6C,Johnny Mac's -> Monmouth,44,S013-0,False

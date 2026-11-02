@@ -1,0 +1,40 @@
+:root {
+  --ink: #1b2230;
+  --quiet: #5d6573;
+  --paper: #f5f3ee;
+  --card: #ffffff;
+  --line: #e2ddd2;
+  --accent: #2f6db5;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.45; }
+main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { margin: 0; font-size: 32px; }
+.sub { margin: 4px 0 20px; color: var(--quiet); }
+.panel { display: grid; grid-template-columns: 2fr 2fr 1.3fr auto; gap: 12px; align-items: end; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
+.row { display: flex; gap: 8px; }
+select, input, button { font: inherit; padding: 9px 10px; border: 1px solid #c9c3b6; border-radius: 8px; background: #fff; color: var(--ink); min-width: 0; }
+button { background: var(--accent); color: #fff; border: none; font-weight: 700; cursor: pointer; padding: 10px 18px; }
+button:disabled { opacity: 0.6; cursor: wait; }
+.error { color: #b00020; font-weight: 600; }
+.conditions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 22px 0 6px; }
+.chip { background: #e8edf5; border-radius: 999px; padding: 3px 10px; font-size: 14px; }
+.note { color: var(--quiet); font-size: 14px; margin: 4px 0; }
+.map { width: 100%; height: 420px; border-radius: 12px; border: 1px solid var(--line); margin: 14px 0; display: block; background: #eee; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.card { background: var(--card); border: 1px solid var(--line); border-top: 6px solid #999; border-radius: 12px; padding: 14px 16px; }
+.card.best { box-shadow: 0 0 0 2px var(--ink) inset; }
+.card-head { display: flex; gap: 8px; align-items: center; }
+.badge { color: #fff; font-weight: 700; font-size: 13px; padding: 3px 10px; border-radius: 999px; }
+.safest { font-weight: 700; font-size: 13px; color: var(--ink); }
+.card h3 { margin: 8px 0 4px; font-size: 17px; }
+.facts { margin: 0 0 6px; color: var(--quiet); font-size: 14px; }
+.card ul { margin: 6px 0 0; padding-left: 18px; font-size: 14px; }
+.card li { margin: 4px 0; }
+.legend { color: var(--quiet); font-size: 13px; margin-top: 14px; }
+footer { margin-top: 28px; color: var(--quiet); font-size: 13px; border-top: 1px solid var(--line); padding-top: 12px; }
+@media (max-width: 760px) {
+  .panel { grid-template-columns: 1fr; }
+  .map { height: 320px; }
+}

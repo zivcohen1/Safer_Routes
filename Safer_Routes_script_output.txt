@@ -1,0 +1,90 @@
+Safer Routes - full output of the final run (2026-10-29, after the Ocean Ave traffic fix)
+Order: python build_model_table.py, then python train_models.py
+
+===================== python build_model_table.py =====================
+Weather hours per year: {2019: 8759, 2020: 8783, 2021: 8759, 2022: 8759, 2023: 8759, 2024: 8783, 2025: 8759} | share with rain or snow: 11.7% | share dark: 45.2%
+traffic_counts.csv: 20 counts used; median distance segment-to-station 528 m
+Segments by traffic source: {'count': 174, 'road-type default': 22}
+
+model_table.csv: 30,304 rows (196 segments, 32 conditions, 7 years)
+          rows  crashes  weighted zero_rows
+split                                      
+history   5024    395.0     512.0       95%
+test      5504    384.0     563.0       95%
+train    19776   1440.0    1989.0       95%
+Crashes left out because their time was missing: 4
+
+Crashes per million vehicle-km (2020-2024), now adjusted for traffic and hours:
+  light    {'dark': np.float64(2.53), 'day': np.float64(2.69), 'twilight': np.float64(1.63)}
+  weather  {'dry': np.float64(2.43), 'precip': np.float64(3.87)}
+  tod      {'evening': np.float64(2.72), 'late_night': np.float64(2.68), 'midday': np.float64(2.91), 'morning': np.float64(1.84)}
+  daytype  {'weekday': np.float64(2.79), 'weekend': np.float64(2.14)}
+
+===================== python train_models.py =====================
+Rows: train 19,776 (2020-2024), test 5,504 (2025); weighted crashes: train 1989, test 563
+  Condition average (baseline)   tuned {} | 2024 deviance 0.463 | 2025 deviance 0.431
+  Poisson regression             tuned {'alpha': 0.1} | 2024 deviance 0.443 | 2025 deviance 0.388
+  Random forest                  tuned {'min_samples_leaf': 50} | 2024 deviance 0.410 | 2025 deviance 0.369
+  Gradient boosting              tuned {'learning_rate': 0.05, 'min_samples_leaf': 50} | 2024 deviance 0.496 | 2025 deviance 0.391
+  KNN                            tuned {'k': 50} | 2024 deviance 0.657 | 2025 deviance 0.449
+  XGBoost                        tuned {'max_depth': 3} | 2024 deviance 0.420 | 2025 deviance 0.364
+
+Model comparison (test year 2025; lower deviance, MAE and RMSE are better; higher R2 is better):
+                       model  valid_deviance_2024  test_Poisson_deviance  test_MAE  test_RMSE  test_R2  segment_R2  segment_rank_corr  top10pct_overlap
+               Random forest                0.410                  0.369     0.146      0.487    0.224       0.396              0.646             0.588
+                     XGBoost                0.420                  0.364     0.147      0.484    0.233       0.378              0.640             0.647
+          Poisson regression                0.443                  0.388     0.144      0.493    0.206       0.314              0.618             0.471
+Condition average (baseline)                0.463                  0.431     0.159      0.524    0.102       0.016              0.508             0.176
+           Gradient boosting                0.496                  0.391     0.140      0.493    0.206       0.329              0.591             0.529
+                         KNN                0.657                  0.449     0.160      0.515    0.132       0.416              0.617             0.588
+
+Best model (chosen on 2024): Random forest
+Most important features (how much worse the 2025 deviance gets when the feature is shuffled):
+log_aadt                  +21%
+past_weighted_per_year    +16%
+weather                    +2%
+tod                        +1%
+town                       +1%
+length_m                   +1%
+daytype                    +1%
+past_dark_lit_share        +1%
+
+Route labels by risk per km: Safe up to 4.11, Caution up to 5.58, Dangerous above (cutoffs = thirds of all route x condition values). risk = expected weighted crashes per million trips
+
+weekday midday, daylight, dry:
+route                     trip   km  risk  risk_per_km     label safest_option
+  T1A   Monmouth -> The Bluffs 2.89 14.49         5.02   Caution              
+  T1B   Monmouth -> The Bluffs 4.95  9.20         1.86      Safe     <- safest
+  T2A   The Bluffs -> Monmouth 2.91 19.75         6.78 Dangerous              
+  T2B   The Bluffs -> Monmouth 3.16 14.64         4.64   Caution     <- safest
+  T2C   The Bluffs -> Monmouth 4.10 18.88         4.60   Caution              
+  T3A       Monmouth -> Target 5.16 15.91         3.08      Safe              
+  T3B       Monmouth -> Target 4.87 11.54         2.37      Safe     <- safest
+  T3C       Monmouth -> Target 5.05 17.49         3.46      Safe              
+  T4A       Target -> Monmouth 4.82 12.91         2.68      Safe     <- safest
+  T4B       Target -> Monmouth 4.86 13.53         2.78      Safe              
+  T4C       Target -> Monmouth 4.75 15.11         3.18      Safe              
+  T5A Monmouth -> Johnny Mac's 8.80 45.12         5.12   Caution     <- safest
+  T5B Monmouth -> Johnny Mac's 8.76 49.01         5.59 Dangerous              
+  T6A Johnny Mac's -> Monmouth 8.76 48.51         5.54   Caution              
+  T6B Johnny Mac's -> Monmouth 8.83 47.17         5.34   Caution     <- safest
+  T6C Johnny Mac's -> Monmouth 8.78 49.01         5.58 Dangerous              
+
+weekend late night, dark, rain:
+route                     trip   km  risk  risk_per_km     label safest_option
+  T1A   Monmouth -> The Bluffs 2.89 20.10         6.96 Dangerous              
+  T1B   Monmouth -> The Bluffs 4.95 15.76         3.18      Safe     <- safest
+  T2A   The Bluffs -> Monmouth 2.91 27.53         9.45 Dangerous              
+  T2B   The Bluffs -> Monmouth 3.16 21.36         6.76 Dangerous     <- safest
+  T2C   The Bluffs -> Monmouth 4.10 26.29         6.41 Dangerous              
+  T3A       Monmouth -> Target 5.16 27.44         5.32   Caution              
+  T3B       Monmouth -> Target 4.87 19.74         4.05      Safe     <- safest
+  T3C       Monmouth -> Target 5.05 27.34         5.41   Caution              
+  T4A       Target -> Monmouth 4.82 16.20         3.36      Safe     <- safest
+  T4B       Target -> Monmouth 4.86 24.87         5.11   Caution              
+  T4C       Target -> Monmouth 4.75 24.77         5.22   Caution              
+  T5A Monmouth -> Johnny Mac's 8.80 69.30         7.87 Dangerous     <- safest
+  T5B Monmouth -> Johnny Mac's 8.76 76.65         8.75 Dangerous              
+  T6A Johnny Mac's -> Monmouth 8.76 74.27         8.48 Dangerous              
+  T6B Johnny Mac's -> Monmouth 8.83 70.73         8.01 Dangerous     <- safest
+  T6C Johnny Mac's -> Monmouth 8.78 76.71         8.74 Dangerous              

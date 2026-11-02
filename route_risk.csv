@@ -1,0 +1,513 @@
+route,trip,light,weather,tod,daytype,risk,km,risk_per_km,label,safest_option
+T1A,Monmouth -> The Bluffs,dark,dry,evening,weekday,16.126937428440428,2.8889,5.582379946844968,Caution,
+T1A,Monmouth -> The Bluffs,dark,dry,evening,weekend,15.200684154197516,2.8889,5.261755046625884,Caution,
+T1A,Monmouth -> The Bluffs,dark,dry,late_night,weekday,15.11295562388591,2.8889,5.231387595238987,Caution,
+T1A,Monmouth -> The Bluffs,dark,dry,late_night,weekend,14.424508735404102,2.8889,4.993079973486137,Caution,
+T1A,Monmouth -> The Bluffs,dark,dry,morning,weekday,12.82108410211227,2.8889,4.438050504383076,Caution,
+T1A,Monmouth -> The Bluffs,dark,dry,morning,weekend,13.021641442930173,2.8889,4.507473932268398,Caution,
+T1A,Monmouth -> The Bluffs,dark,precip,evening,weekday,22.327948996445684,2.8889,7.728875695401601,Dangerous,
+T1A,Monmouth -> The Bluffs,dark,precip,evening,weekend,22.319571586996073,2.8889,7.725975834053125,Dangerous,
+T1A,Monmouth -> The Bluffs,dark,precip,late_night,weekday,20.613974272577195,2.8889,7.135579034434281,Dangerous,
+T1A,Monmouth -> The Bluffs,dark,precip,late_night,weekend,20.100178568880114,2.8889,6.9577273595071185,Dangerous,
+T1A,Monmouth -> The Bluffs,dark,precip,morning,weekday,18.104569357645847,2.8889,6.266942212484284,Dangerous,
+T1A,Monmouth -> The Bluffs,dark,precip,morning,weekend,19.646716012699542,2.8889,6.800760155318475,Dangerous,
+T1A,Monmouth -> The Bluffs,day,dry,evening,weekday,16.65750334882489,2.8889,5.766036674452176,Dangerous,
+T1A,Monmouth -> The Bluffs,day,dry,evening,weekend,15.134078523173983,2.8889,5.238699339947379,Caution,
+T1A,Monmouth -> The Bluffs,day,dry,midday,weekday,14.494510523992338,2.8889,5.017311268646314,Caution,
+T1A,Monmouth -> The Bluffs,day,dry,midday,weekend,12.76790820955243,2.8889,4.419643535446859,Caution,
+T1A,Monmouth -> The Bluffs,day,dry,morning,weekday,13.234006259278294,2.8889,4.580984547501919,Caution,
+T1A,Monmouth -> The Bluffs,day,dry,morning,weekend,12.815097316681763,2.8889,4.43597816355075,Caution,
+T1A,Monmouth -> The Bluffs,day,precip,evening,weekday,21.67910135170967,2.8889,7.504275451455457,Dangerous,
+T1A,Monmouth -> The Bluffs,day,precip,evening,weekend,21.14875758576739,2.8889,7.320695623167085,Dangerous,
+T1A,Monmouth -> The Bluffs,day,precip,midday,weekday,19.668235174566036,2.8889,6.808209067314907,Dangerous,
+T1A,Monmouth -> The Bluffs,day,precip,midday,weekend,17.829050954992194,2.8889,6.171570824532588,Dangerous,
+T1A,Monmouth -> The Bluffs,day,precip,morning,weekday,17.356354715899705,2.8889,6.007945832635157,Dangerous,
+T1A,Monmouth -> The Bluffs,day,precip,morning,weekend,17.6460406100092,2.8889,6.108221333382672,Dangerous,
+T1A,Monmouth -> The Bluffs,twilight,dry,evening,weekday,15.67487974838119,2.8889,5.4258990440587045,Caution,
+T1A,Monmouth -> The Bluffs,twilight,dry,evening,weekend,14.734455126983558,2.8889,5.100368696383938,Caution,
+T1A,Monmouth -> The Bluffs,twilight,dry,morning,weekday,12.570250092607566,2.8889,4.351223681196153,Caution,
+T1A,Monmouth -> The Bluffs,twilight,dry,morning,weekend,12.722750378819288,2.8889,4.404012038775758,Caution,
+T1A,Monmouth -> The Bluffs,twilight,precip,evening,weekday,23.273288877647175,2.8889,8.056107472618358,Dangerous,
+T1A,Monmouth -> The Bluffs,twilight,precip,evening,weekend,23.248624555855088,2.8889,8.04756985560424,Dangerous,
+T1A,Monmouth -> The Bluffs,twilight,precip,morning,weekday,19.3230900059328,2.8889,6.688736199222126,Dangerous,
+T1A,Monmouth -> The Bluffs,twilight,precip,morning,weekend,20.565214097809196,2.8889,7.118700577316347,Dangerous,
+T1B,Monmouth -> The Bluffs,dark,dry,evening,weekday,9.774743140241547,4.950399999999998,1.9745360254204813,Safe,<- safest
+T1B,Monmouth -> The Bluffs,dark,dry,evening,weekend,10.091350805365595,4.950399999999998,2.038492001730284,Safe,<- safest
+T1B,Monmouth -> The Bluffs,dark,dry,late_night,weekday,8.949740404111939,4.950399999999998,1.8078822729702533,Safe,<- safest
+T1B,Monmouth -> The Bluffs,dark,dry,late_night,weekend,9.375060981281049,4.950399999999998,1.8937986791534123,Safe,<- safest
+T1B,Monmouth -> The Bluffs,dark,dry,morning,weekday,8.335646126643079,4.950399999999998,1.683832847172568,Safe,<- safest
+T1B,Monmouth -> The Bluffs,dark,dry,morning,weekend,8.961351323621649,4.950399999999998,1.8102277237438695,Safe,<- safest
+T1B,Monmouth -> The Bluffs,dark,precip,evening,weekday,13.84764366976383,4.950399999999998,2.797277729024692,Safe,<- safest
+T1B,Monmouth -> The Bluffs,dark,precip,evening,weekend,16.721668409492214,4.950399999999998,3.3778418732813953,Safe,<- safest
+T1B,Monmouth -> The Bluffs,dark,precip,late_night,weekday,12.867149557591066,4.950399999999998,2.599214115544415,Safe,<- safest
+T1B,Monmouth -> The Bluffs,dark,precip,late_night,weekend,15.755417209000502,4.950399999999998,3.18265538320146,Safe,<- safest
+T1B,Monmouth -> The Bluffs,dark,precip,morning,weekday,12.053137792342858,4.950399999999998,2.4347805818404296,Safe,<- safest
+T1B,Monmouth -> The Bluffs,dark,precip,morning,weekend,16.356900530926072,4.950399999999998,3.3041573470681316,Safe,<- safest
+T1B,Monmouth -> The Bluffs,day,dry,evening,weekday,10.501573393538441,4.950399999999998,2.121358555579033,Safe,<- safest
+T1B,Monmouth -> The Bluffs,day,dry,evening,weekend,10.221578194211832,4.950399999999998,2.0647984393608265,Safe,<- safest
+T1B,Monmouth -> The Bluffs,day,dry,midday,weekday,9.198849417612939,4.950399999999998,1.8582032598604037,Safe,<- safest
+T1B,Monmouth -> The Bluffs,day,dry,midday,weekend,8.327967565587919,4.950399999999998,1.682281748058323,Safe,<- safest
+T1B,Monmouth -> The Bluffs,day,dry,morning,weekday,8.770469879825395,4.950399999999998,1.7716689317682204,Safe,<- safest
+T1B,Monmouth -> The Bluffs,day,dry,morning,weekend,8.527084677118541,4.950399999999998,1.7225041768581415,Safe,<- safest
+T1B,Monmouth -> The Bluffs,day,precip,evening,weekday,12.875051731217223,4.950399999999998,2.600810385265277,Safe,<- safest
+T1B,Monmouth -> The Bluffs,day,precip,evening,weekend,13.916939368334779,4.950399999999998,2.811275728897621,Safe,<- safest
+T1B,Monmouth -> The Bluffs,day,precip,midday,weekday,11.379069808377796,4.950399999999998,2.2986162347240224,Safe,<- safest
+T1B,Monmouth -> The Bluffs,day,precip,midday,weekend,11.455612803298749,4.950399999999998,2.314078216568106,Safe,<- safest
+T1B,Monmouth -> The Bluffs,day,precip,morning,weekday,11.162446362100809,4.950399999999998,2.2548574584075656,Safe,<- safest
+T1B,Monmouth -> The Bluffs,day,precip,morning,weekend,12.173416552601326,4.950399999999998,2.459077357910741,Safe,<- safest
+T1B,Monmouth -> The Bluffs,twilight,dry,evening,weekday,9.408212290046967,4.950399999999998,1.9004953721006321,Safe,<- safest
+T1B,Monmouth -> The Bluffs,twilight,dry,evening,weekend,9.664572296740102,4.950399999999998,1.9522810877383858,Safe,<- safest
+T1B,Monmouth -> The Bluffs,twilight,dry,morning,weekday,8.494271872423695,4.950399999999998,1.7158758630461575,Safe,<- safest
+T1B,Monmouth -> The Bluffs,twilight,dry,morning,weekend,8.816405005152387,4.950399999999998,1.7809480052424833,Safe,<- safest
+T1B,Monmouth -> The Bluffs,twilight,precip,evening,weekday,12.872579335338,4.950399999999998,2.6003109517085496,Safe,<- safest
+T1B,Monmouth -> The Bluffs,twilight,precip,evening,weekend,15.39565850693015,4.950399999999998,3.1099827300683085,Safe,<- safest
+T1B,Monmouth -> The Bluffs,twilight,precip,morning,weekday,11.771141681963606,4.950399999999998,2.3778162738291067,Safe,<- safest
+T1B,Monmouth -> The Bluffs,twilight,precip,morning,weekend,15.162893342870214,4.950399999999998,3.062963264154456,Safe,<- safest
+T2A,The Bluffs -> Monmouth,dark,dry,evening,weekday,20.76210925475087,2.9141999999999997,7.124462718670947,Dangerous,
+T2A,The Bluffs -> Monmouth,dark,dry,evening,weekend,19.06623823985771,2.9141999999999997,6.542529078257399,Dangerous,
+T2A,The Bluffs -> Monmouth,dark,dry,late_night,weekday,20.306482121839835,2.9141999999999997,6.968115476576706,Dangerous,
+T2A,The Bluffs -> Monmouth,dark,dry,late_night,weekend,18.859925353223918,2.9141999999999997,6.471733358459927,Dangerous,
+T2A,The Bluffs -> Monmouth,dark,dry,morning,weekday,16.908572657771455,2.9141999999999997,5.80213185703502,Dangerous,
+T2A,The Bluffs -> Monmouth,dark,dry,morning,weekend,16.087928608738455,2.9141999999999997,5.520530028391482,Caution,
+T2A,The Bluffs -> Monmouth,dark,precip,evening,weekday,30.029368895046463,2.9141999999999997,10.30449828256347,Dangerous,
+T2A,The Bluffs -> Monmouth,dark,precip,evening,weekend,29.225789848676268,2.9141999999999997,10.028752264318259,Dangerous,
+T2A,The Bluffs -> Monmouth,dark,precip,late_night,weekday,28.671590638427926,2.9141999999999997,9.838580275351015,Dangerous,
+T2A,The Bluffs -> Monmouth,dark,precip,late_night,weekend,27.52809288049477,2.9141999999999997,9.446192052877214,Dangerous,
+T2A,The Bluffs -> Monmouth,dark,precip,morning,weekday,24.994147710454758,2.9141999999999997,8.57667548914102,Dangerous,
+T2A,The Bluffs -> Monmouth,dark,precip,morning,weekend,25.77867913378875,2.9141999999999997,8.84588536606573,Dangerous,
+T2A,The Bluffs -> Monmouth,day,dry,evening,weekday,21.11601965930755,2.9141999999999997,7.245906135236961,Dangerous,
+T2A,The Bluffs -> Monmouth,day,dry,evening,weekend,18.853355199436724,2.9141999999999997,6.469478827615375,Dangerous,
+T2A,The Bluffs -> Monmouth,day,dry,midday,weekday,19.752124022801286,2.9141999999999997,6.7778889653425605,Dangerous,
+T2A,The Bluffs -> Monmouth,day,dry,midday,weekend,17.272537519771454,2.9141999999999997,5.92702543400297,Dangerous,
+T2A,The Bluffs -> Monmouth,day,dry,morning,weekday,17.22276814650758,2.9141999999999997,5.909947205582178,Dangerous,
+T2A,The Bluffs -> Monmouth,day,dry,morning,weekend,15.718754900932101,2.9141999999999997,5.393849049801696,Caution,
+T2A,The Bluffs -> Monmouth,day,precip,evening,weekday,29.467867040685128,2.9141999999999997,10.111820410639329,Dangerous,
+T2A,The Bluffs -> Monmouth,day,precip,evening,weekend,27.829891824411806,2.9141999999999997,9.549753559951894,Dangerous,
+T2A,The Bluffs -> Monmouth,day,precip,midday,weekday,28.06341865998281,2.9141999999999997,9.629887674141381,Dangerous,
+T2A,The Bluffs -> Monmouth,day,precip,midday,weekend,25.291616185505248,2.9141999999999997,8.67875100731084,Dangerous,
+T2A,The Bluffs -> Monmouth,day,precip,morning,weekday,24.2486194820377,2.9141999999999997,8.32084945509495,Dangerous,
+T2A,The Bluffs -> Monmouth,day,precip,morning,weekend,23.60767558053821,2.9141999999999997,8.100911255417683,Dangerous,
+T2A,The Bluffs -> Monmouth,twilight,dry,evening,weekday,20.18857377302422,2.9141999999999997,6.927655539435942,Dangerous,
+T2A,The Bluffs -> Monmouth,twilight,dry,evening,weekend,18.366691605024595,2.9141999999999997,6.302481506082149,Dangerous,
+T2A,The Bluffs -> Monmouth,twilight,dry,morning,weekday,16.509251644414537,2.9141999999999997,5.66510591051216,Dangerous,
+T2A,The Bluffs -> Monmouth,twilight,dry,morning,weekend,15.5762193753849,2.9141999999999997,5.344938362289788,Caution,
+T2A,The Bluffs -> Monmouth,twilight,precip,evening,weekday,32.007175542677636,2.9141999999999997,10.983177387508627,Dangerous,
+T2A,The Bluffs -> Monmouth,twilight,precip,evening,weekend,30.93598990922106,2.9141999999999997,10.615602878738956,Dangerous,
+T2A,The Bluffs -> Monmouth,twilight,precip,morning,weekday,26.963695606521103,2.9141999999999997,9.252520625393283,Dangerous,
+T2A,The Bluffs -> Monmouth,twilight,precip,morning,weekend,27.252781249415232,2.9141999999999997,9.351719596944353,Dangerous,
+T2B,The Bluffs -> Monmouth,dark,dry,evening,weekday,16.382452167938386,3.1589,5.186125603196804,Caution,<- safest
+T2B,The Bluffs -> Monmouth,dark,dry,evening,weekend,15.562501655389456,3.1589,4.9265572368196064,Caution,<- safest
+T2B,The Bluffs -> Monmouth,dark,dry,late_night,weekday,15.385998623134993,3.1589,4.870682396763112,Caution,<- safest
+T2B,The Bluffs -> Monmouth,dark,dry,late_night,weekend,14.700146019481393,3.1589,4.653564854690364,Caution,<- safest
+T2B,The Bluffs -> Monmouth,dark,dry,morning,weekday,12.942903479147452,3.1589,4.097281800356913,Safe,<- safest
+T2B,The Bluffs -> Monmouth,dark,dry,morning,weekend,12.99017216955269,3.1589,4.112245455555,Caution,<- safest
+T2B,The Bluffs -> Monmouth,dark,precip,evening,weekday,22.530952999263416,3.1589,7.132531260648775,Dangerous,<- safest
+T2B,The Bluffs -> Monmouth,dark,precip,evening,weekend,23.297734539537153,3.1589,7.375268143827647,Dangerous,<- safest
+T2B,The Bluffs -> Monmouth,dark,precip,late_night,weekday,21.006916801968202,3.1589,6.6500733805971075,Dangerous,<- safest
+T2B,The Bluffs -> Monmouth,dark,precip,late_night,weekend,21.361685508394896,3.1589,6.762381053023171,Dangerous,<- safest
+T2B,The Bluffs -> Monmouth,dark,precip,morning,weekday,18.35269180844952,3.1589,5.809836274794872,Dangerous,<- safest
+T2B,The Bluffs -> Monmouth,dark,precip,morning,weekend,20.404476389399218,3.1589,6.459361293298052,Dangerous,<- safest
+T2B,The Bluffs -> Monmouth,day,dry,evening,weekday,16.529237974737388,3.1589,5.232592983233843,Caution,<- safest
+T2B,The Bluffs -> Monmouth,day,dry,evening,weekend,15.228052143243602,3.1589,4.8206819282799716,Caution,<- safest
+T2B,The Bluffs -> Monmouth,day,dry,midday,weekday,14.644237884837354,3.1589,4.63586624611015,Caution,<- safest
+T2B,The Bluffs -> Monmouth,day,dry,midday,weekend,12.956333935012495,3.1589,4.101533424613788,Safe,<- safest
+T2B,The Bluffs -> Monmouth,day,dry,morning,weekday,13.244132475908257,3.1589,4.192640626771426,Caution,<- safest
+T2B,The Bluffs -> Monmouth,day,dry,morning,weekend,12.65153171790359,3.1589,4.005043438508212,Safe,<- safest
+T2B,The Bluffs -> Monmouth,day,precip,evening,weekday,21.651287223431652,3.1589,6.854059078613331,Dangerous,<- safest
+T2B,The Bluffs -> Monmouth,day,precip,evening,weekend,21.526948681215078,3.1589,6.814697736938516,Dangerous,<- safest
+T2B,The Bluffs -> Monmouth,day,precip,midday,weekday,19.999468287728952,3.1589,6.331149541843348,Dangerous,<- safest
+T2B,The Bluffs -> Monmouth,day,precip,midday,weekend,18.60369201308834,3.1589,5.8892943787674,Dangerous,<- safest
+T2B,The Bluffs -> Monmouth,day,precip,morning,weekday,17.592639758629176,3.1589,5.569229718772096,Caution,<- safest
+T2B,The Bluffs -> Monmouth,day,precip,morning,weekend,17.982940332661492,3.1589,5.692785568603467,Dangerous,<- safest
+T2B,The Bluffs -> Monmouth,twilight,dry,evening,weekday,15.620026340967627,3.1589,4.944767590290173,Caution,<- safest
+T2B,The Bluffs -> Monmouth,twilight,dry,evening,weekend,14.835792933393385,3.1589,4.696506041151472,Caution,<- safest
+T2B,The Bluffs -> Monmouth,twilight,dry,morning,weekday,12.526763282945444,3.1589,3.9655460074536846,Safe,<- safest
+T2B,The Bluffs -> Monmouth,twilight,dry,morning,weekend,12.571742292631175,3.1589,3.9797848278296795,Safe,<- safest
+T2B,The Bluffs -> Monmouth,twilight,precip,evening,weekday,23.300051659296017,3.1589,7.376001664913741,Dangerous,<- safest
+T2B,The Bluffs -> Monmouth,twilight,precip,evening,weekend,23.80144281539702,3.1589,7.534725004082757,Dangerous,<- safest
+T2B,The Bluffs -> Monmouth,twilight,precip,morning,weekday,19.485263922883675,3.1589,6.168369977803563,Dangerous,<- safest
+T2B,The Bluffs -> Monmouth,twilight,precip,morning,weekend,21.018625720122074,3.1589,6.653780024730784,Dangerous,<- safest
+T2C,The Bluffs -> Monmouth,dark,dry,evening,weekday,20.6870610092166,4.1044,5.04021562450458,Caution,
+T2C,The Bluffs -> Monmouth,dark,dry,evening,weekend,20.530958350619628,4.1044,5.002182621240529,Caution,
+T2C,The Bluffs -> Monmouth,dark,dry,late_night,weekday,19.170348433873478,4.1044,4.670682300427219,Caution,
+T2C,The Bluffs -> Monmouth,dark,dry,late_night,weekend,19.243793793791127,4.1044,4.688576599208441,Caution,
+T2C,The Bluffs -> Monmouth,dark,dry,morning,weekday,16.407429187509532,4.1044,3.9975219733723644,Safe,
+T2C,The Bluffs -> Monmouth,dark,dry,morning,weekend,17.354376644398332,4.1044,4.228237170938098,Caution,
+T2C,The Bluffs -> Monmouth,dark,precip,evening,weekday,27.551692293054177,4.1044,6.712721053760398,Dangerous,
+T2C,The Bluffs -> Monmouth,dark,precip,evening,weekend,28.80556625649203,4.1044,7.018216123304753,Dangerous,
+T2C,The Bluffs -> Monmouth,dark,precip,late_night,weekday,25.478980781603692,4.1044,6.207723609200783,Dangerous,
+T2C,The Bluffs -> Monmouth,dark,precip,late_night,weekend,26.292462960494714,4.1044,6.4059211968849805,Dangerous,
+T2C,The Bluffs -> Monmouth,dark,precip,morning,weekday,22.71188766775904,4.1044,5.533546357021499,Caution,
+T2C,The Bluffs -> Monmouth,dark,precip,morning,weekend,25.644761480137458,4.1044,6.248114579509175,Dangerous,
+T2C,The Bluffs -> Monmouth,day,dry,evening,weekday,21.232399204198558,4.1044,5.173082351671026,Caution,
+T2C,The Bluffs -> Monmouth,day,dry,evening,weekend,20.548890024496664,4.1044,5.006551511669589,Caution,
+T2C,The Bluffs -> Monmouth,day,dry,midday,weekday,18.883045037796514,4.1044,4.600683422131496,Caution,
+T2C,The Bluffs -> Monmouth,day,dry,midday,weekend,17.702572926777897,4.1044,4.313072051159218,Caution,
+T2C,The Bluffs -> Monmouth,day,dry,morning,weekday,16.866531490213397,4.1044,4.109378104037958,Safe,
+T2C,The Bluffs -> Monmouth,day,dry,morning,weekend,17.029038609375338,4.1044,4.148971496290648,Caution,
+T2C,The Bluffs -> Monmouth,day,precip,evening,weekday,26.95093310101897,4.1044,6.566351501076642,Dangerous,
+T2C,The Bluffs -> Monmouth,day,precip,evening,weekend,27.263541907872884,4.1044,6.642515814217154,Dangerous,
+T2C,The Bluffs -> Monmouth,day,precip,midday,weekday,24.814451974666042,4.1044,6.045817165643222,Dangerous,
+T2C,The Bluffs -> Monmouth,day,precip,midday,weekend,23.504497903150682,4.1044,5.72665868413183,Dangerous,
+T2C,The Bluffs -> Monmouth,day,precip,morning,weekday,22.01694107160472,4.1044,5.364228893773687,Caution,
+T2C,The Bluffs -> Monmouth,day,precip,morning,weekend,22.798794694739765,4.1044,5.5547204694327466,Caution,
+T2C,The Bluffs -> Monmouth,twilight,dry,evening,weekday,19.803323819262495,4.1044,4.824901037730848,Caution,
+T2C,The Bluffs -> Monmouth,twilight,dry,evening,weekend,19.769105682311963,4.1044,4.816564097629851,Caution,
+T2C,The Bluffs -> Monmouth,twilight,dry,morning,weekday,16.007720584985215,4.1044,3.9001365814699382,Safe,
+T2C,The Bluffs -> Monmouth,twilight,dry,morning,weekend,16.86858445912619,4.1044,4.109878291376618,Safe,
+T2C,The Bluffs -> Monmouth,twilight,precip,evening,weekday,28.078189770655737,4.1044,6.840997410256246,Dangerous,
+T2C,The Bluffs -> Monmouth,twilight,precip,evening,weekend,29.139477691518962,4.1044,7.099570629451067,Dangerous,
+T2C,The Bluffs -> Monmouth,twilight,precip,morning,weekday,23.837037828747558,4.1044,5.807679034389328,Dangerous,
+T2C,The Bluffs -> Monmouth,twilight,precip,morning,weekend,26.100925373623745,4.1044,6.359254793300786,Dangerous,
+T3A,Monmouth -> Target,dark,dry,evening,weekday,15.74627824620416,5.162600000000001,3.0500674555852005,Safe,
+T3A,Monmouth -> Target,dark,dry,evening,weekend,16.581208276284446,5.162600000000001,3.211794110774502,Safe,
+T3A,Monmouth -> Target,dark,dry,late_night,weekday,15.124690635974796,5.162600000000001,2.929665408122805,Safe,
+T3A,Monmouth -> Target,dark,dry,late_night,weekend,16.964450555029867,5.162600000000001,3.2860284653139624,Safe,
+T3A,Monmouth -> Target,dark,dry,morning,weekday,13.05300371253763,5.162600000000001,2.5283778934137113,Safe,
+T3A,Monmouth -> Target,dark,dry,morning,weekend,15.297412697534464,5.162600000000001,2.9631218179859875,Safe,
+T3A,Monmouth -> Target,dark,precip,evening,weekday,27.70741121223138,5.162600000000001,5.366949059046096,Caution,
+T3A,Monmouth -> Target,dark,precip,evening,weekend,27.775035068611032,5.162600000000001,5.380047857399571,Caution,
+T3A,Monmouth -> Target,dark,precip,late_night,weekday,26.91413638671486,5.162600000000001,5.213291052321476,Caution,
+T3A,Monmouth -> Target,dark,precip,late_night,weekend,27.440912556143925,5.162600000000001,5.315328043261906,Caution,
+T3A,Monmouth -> Target,dark,precip,morning,weekday,26.955893743872554,5.162600000000001,5.221379487830269,Caution,
+T3A,Monmouth -> Target,dark,precip,morning,weekend,31.078647363710548,5.162600000000001,6.019960361777116,Dangerous,
+T3A,Monmouth -> Target,day,dry,evening,weekday,17.25913103043563,5.162600000000001,3.343108323409837,Safe,
+T3A,Monmouth -> Target,day,dry,evening,weekend,15.940128094754678,5.162600000000001,3.087616335713531,Safe,
+T3A,Monmouth -> Target,day,dry,midday,weekday,15.913168582582106,5.162600000000001,3.0823942553329915,Safe,
+T3A,Monmouth -> Target,day,dry,midday,weekend,14.674485439833896,5.162600000000001,2.84246027967185,Safe,
+T3A,Monmouth -> Target,day,dry,morning,weekday,13.448920614788156,5.162600000000001,2.605067333279385,Safe,
+T3A,Monmouth -> Target,day,dry,morning,weekend,13.336856772561383,5.162600000000001,2.5833604719640064,Safe,
+T3A,Monmouth -> Target,day,precip,evening,weekday,29.08071116632259,5.162600000000001,5.6329584252745875,Dangerous,
+T3A,Monmouth -> Target,day,precip,evening,weekend,25.681646088877905,5.162600000000001,4.974556635973714,Caution,
+T3A,Monmouth -> Target,day,precip,midday,weekday,27.84049781582272,5.162600000000001,5.392728047073706,Caution,
+T3A,Monmouth -> Target,day,precip,midday,weekend,23.665812169686326,5.162600000000001,4.584087895573223,Caution,
+T3A,Monmouth -> Target,day,precip,morning,weekday,27.12904293632756,5.162600000000001,5.254918633310261,Caution,
+T3A,Monmouth -> Target,day,precip,morning,weekend,25.10811589303079,5.162600000000001,4.863463350449537,Caution,
+T3A,Monmouth -> Target,twilight,dry,evening,weekday,16.031974595309304,5.162600000000001,3.1054070807944254,Safe,
+T3A,Monmouth -> Target,twilight,dry,evening,weekend,16.035987529473125,5.162600000000001,3.10618438954657,Safe,
+T3A,Monmouth -> Target,twilight,dry,morning,weekday,13.910841694561244,5.162600000000001,2.6945418383297643,Safe,
+T3A,Monmouth -> Target,twilight,dry,morning,weekend,15.152117091112196,5.162600000000001,2.9349779357517902,Safe,
+T3A,Monmouth -> Target,twilight,precip,evening,weekday,28.092168672207897,5.162600000000001,5.441476905475515,Caution,
+T3A,Monmouth -> Target,twilight,precip,evening,weekend,27.162378255931532,5.162600000000001,5.26137571299956,Caution,
+T3A,Monmouth -> Target,twilight,precip,morning,weekday,28.02442316830951,5.162600000000001,5.428354543894454,Caution,
+T3A,Monmouth -> Target,twilight,precip,morning,weekend,30.275301390970085,5.162600000000001,5.86435156529076,Dangerous,
+T3B,Monmouth -> Target,dark,dry,evening,weekday,11.696001906421493,4.873,2.400164561137183,Safe,<- safest
+T3B,Monmouth -> Target,dark,dry,evening,weekend,11.664976160363851,4.873,2.3937976934873486,Safe,<- safest
+T3B,Monmouth -> Target,dark,dry,late_night,weekday,11.185644306739354,4.873,2.295432855887411,Safe,<- safest
+T3B,Monmouth -> Target,dark,dry,late_night,weekend,11.922362739621216,4.873,2.446616609813506,Safe,<- safest
+T3B,Monmouth -> Target,dark,dry,morning,weekday,9.57414028491716,4.873,1.9647322562932812,Safe,<- safest
+T3B,Monmouth -> Target,dark,dry,morning,weekend,10.829384612299512,4.873,2.222323950810489,Safe,<- safest
+T3B,Monmouth -> Target,dark,precip,evening,weekday,19.554162862286223,4.873,4.012756589839159,Safe,<- safest
+T3B,Monmouth -> Target,dark,precip,evening,weekend,19.74202101733319,4.873,4.051307411724439,Safe,<- safest
+T3B,Monmouth -> Target,dark,precip,late_night,weekday,19.207091915747554,4.873,3.941533329724513,Safe,<- safest
+T3B,Monmouth -> Target,dark,precip,late_night,weekend,19.742905137563994,4.873,4.051488844154318,Safe,<- safest
+T3B,Monmouth -> Target,dark,precip,morning,weekday,19.38956841218586,4.873,3.9789797685585593,Safe,<- safest
+T3B,Monmouth -> Target,dark,precip,morning,weekend,22.036402804940202,4.873,4.522142993010507,Caution,<- safest
+T3B,Monmouth -> Target,day,dry,evening,weekday,12.28682833650586,4.873,2.5214094677828562,Safe,<- safest
+T3B,Monmouth -> Target,day,dry,evening,weekend,11.417124754435028,4.873,2.3429355129150475,Safe,<- safest
+T3B,Monmouth -> Target,day,dry,midday,weekday,11.537107735942135,4.873,2.3675575078888023,Safe,<- safest
+T3B,Monmouth -> Target,day,dry,midday,weekend,10.518822638988325,4.873,2.1585927845245894,Safe,<- safest
+T3B,Monmouth -> Target,day,dry,morning,weekday,9.610750190000138,4.873,1.9722450625898087,Safe,<- safest
+T3B,Monmouth -> Target,day,dry,morning,weekend,9.592293868662376,4.873,1.9684575966883593,Safe,<- safest
+T3B,Monmouth -> Target,day,precip,evening,weekday,19.77280715392469,4.873,4.0576251085419015,Safe,<- safest
+T3B,Monmouth -> Target,day,precip,evening,weekend,17.82412280996603,4.873,3.657730927553054,Safe,<- safest
+T3B,Monmouth -> Target,day,precip,midday,weekday,19.121984526668957,4.873,3.924068238594081,Safe,<- safest
+T3B,Monmouth -> Target,day,precip,midday,weekend,16.401591900253628,4.873,3.365809952853197,Safe,<- safest
+T3B,Monmouth -> Target,day,precip,morning,weekday,19.296904534050686,4.873,3.95996399221233,Safe,<- safest
+T3B,Monmouth -> Target,day,precip,morning,weekend,17.957932914285376,4.873,3.6851904195126974,Safe,<- safest
+T3B,Monmouth -> Target,twilight,dry,evening,weekday,11.790378026155445,4.873,2.4195317106824223,Safe,<- safest
+T3B,Monmouth -> Target,twilight,dry,evening,weekend,11.406477006509158,4.873,2.340750463063648,Safe,<- safest
+T3B,Monmouth -> Target,twilight,dry,morning,weekday,10.049570776990347,4.873,2.0622964861461823,Safe,<- safest
+T3B,Monmouth -> Target,twilight,dry,morning,weekend,10.64282365867377,4.873,2.184039330735434,Safe,<- safest
+T3B,Monmouth -> Target,twilight,precip,evening,weekday,19.16733802321949,4.873,3.9333753382350682,Safe,<- safest
+T3B,Monmouth -> Target,twilight,precip,evening,weekend,18.88481665812289,4.873,3.8753984523133367,Safe,<- safest
+T3B,Monmouth -> Target,twilight,precip,morning,weekday,19.566222006592653,4.873,4.015231275721866,Safe,<- safest
+T3B,Monmouth -> Target,twilight,precip,morning,weekend,21.047177052905123,4.873,4.319141607409219,Caution,<- safest
+T3C,Monmouth -> Target,dark,dry,evening,weekday,18.152121938105275,5.048900000000001,3.5952627182366994,Safe,
+T3C,Monmouth -> Target,dark,dry,evening,weekend,17.98798919815237,5.048900000000001,3.562754104488575,Safe,
+T3C,Monmouth -> Target,dark,dry,late_night,weekday,17.018049401171716,5.048900000000001,3.3706449724042296,Safe,
+T3C,Monmouth -> Target,dark,dry,late_night,weekend,17.849580439603937,5.048900000000001,3.5353404582392076,Safe,
+T3C,Monmouth -> Target,dark,dry,morning,weekday,14.739192935546683,5.048900000000001,2.9192879509490544,Safe,
+T3C,Monmouth -> Target,dark,dry,morning,weekend,16.169034443891782,5.048900000000001,3.2024865701225576,Safe,
+T3C,Monmouth -> Target,dark,precip,evening,weekday,27.175900697432898,5.048900000000001,5.382538908956979,Caution,
+T3C,Monmouth -> Target,dark,precip,evening,weekend,28.242045877517814,5.048900000000001,5.593702762486445,Dangerous,
+T3C,Monmouth -> Target,dark,precip,late_night,weekday,25.82455025041598,5.048900000000001,5.114886460499511,Caution,
+T3C,Monmouth -> Target,dark,precip,late_night,weekend,27.336839370372125,5.048900000000001,5.414414896387752,Caution,
+T3C,Monmouth -> Target,dark,precip,morning,weekday,24.71001373693804,5.048900000000001,4.894138076994601,Caution,
+T3C,Monmouth -> Target,dark,precip,morning,weekend,28.910884068459588,5.048900000000001,5.726174823914038,Dangerous,
+T3C,Monmouth -> Target,day,dry,evening,weekday,20.017782967841917,5.048900000000001,3.9647810350456365,Safe,
+T3C,Monmouth -> Target,day,dry,evening,weekend,17.8353834517289,5.048900000000001,3.532528561019014,Safe,
+T3C,Monmouth -> Target,day,dry,midday,weekday,17.494005718827392,5.048900000000001,3.4649142820866703,Safe,
+T3C,Monmouth -> Target,day,dry,midday,weekend,15.441397905068918,5.048900000000001,3.0583687347875608,Safe,
+T3C,Monmouth -> Target,day,dry,morning,weekday,15.505177610851948,5.048900000000001,3.0710011311081518,Safe,
+T3C,Monmouth -> Target,day,dry,morning,weekend,14.462146951408153,5.048900000000001,2.864415407595348,Safe,
+T3C,Monmouth -> Target,day,precip,evening,weekday,27.54784239525151,5.048900000000001,5.456206776773457,Caution,
+T3C,Monmouth -> Target,day,precip,evening,weekend,24.594795957532227,5.048900000000001,4.871317704357826,Caution,
+T3C,Monmouth -> Target,day,precip,midday,weekday,24.917643518637657,5.048900000000001,4.93526184290393,Caution,
+T3C,Monmouth -> Target,day,precip,midday,weekend,21.161862845552786,5.048900000000001,4.191380864258113,Caution,
+T3C,Monmouth -> Target,day,precip,morning,weekday,23.772843399202138,5.048900000000001,4.708519360494788,Caution,
+T3C,Monmouth -> Target,day,precip,morning,weekend,21.401305317092397,5.048900000000001,4.238805545186555,Caution,
+T3C,Monmouth -> Target,twilight,dry,evening,weekday,18.08883171004418,5.048900000000001,3.5827272693149355,Safe,
+T3C,Monmouth -> Target,twilight,dry,evening,weekend,17.406615682743805,5.048900000000001,3.447605554228407,Safe,
+T3C,Monmouth -> Target,twilight,dry,morning,weekday,15.600758400442706,5.048900000000001,3.0899321437229306,Safe,
+T3C,Monmouth -> Target,twilight,dry,morning,weekend,15.830699058493263,5.048900000000001,3.1354748674945556,Safe,
+T3C,Monmouth -> Target,twilight,precip,evening,weekday,26.49697624613141,5.048900000000001,5.2480691331045195,Caution,
+T3C,Monmouth -> Target,twilight,precip,evening,weekend,26.7563039818792,5.048900000000001,5.299432348012279,Caution,
+T3C,Monmouth -> Target,twilight,precip,morning,weekday,24.824750376694357,5.048900000000001,4.916863153695727,Caution,
+T3C,Monmouth -> Target,twilight,precip,morning,weekend,27.111653466540705,5.048900000000001,5.369813913236686,Caution,
+T4A,Target -> Monmouth,dark,dry,evening,weekday,14.450559715555572,4.8184,2.99903696570554,Safe,
+T4A,Target -> Monmouth,dark,dry,evening,weekend,13.077957958458494,4.8184,2.7141702553666147,Safe,<- safest
+T4A,Target -> Monmouth,dark,dry,late_night,weekday,13.753061958811356,4.8184,2.8542798353833962,Safe,
+T4A,Target -> Monmouth,dark,dry,late_night,weekend,12.626660757369871,4.8184,2.620509039799492,Safe,<- safest
+T4A,Target -> Monmouth,dark,dry,morning,weekday,11.74142546546937,4.8184,2.436789279733806,Safe,
+T4A,Target -> Monmouth,dark,dry,morning,weekend,11.042523673080629,4.8184,2.2917407589823653,Safe,<- safest
+T4A,Target -> Monmouth,dark,precip,evening,weekday,16.604471938426816,4.8184,3.446055109253449,Safe,<- safest
+T4A,Target -> Monmouth,dark,precip,evening,weekend,16.454269593375088,4.8184,3.414882449231091,Safe,<- safest
+T4A,Target -> Monmouth,dark,precip,late_night,weekday,16.105483769429274,4.8184,3.3424962164679717,Safe,<- safest
+T4A,Target -> Monmouth,dark,precip,late_night,weekend,16.195076561235975,4.8184,3.361090104855549,Safe,<- safest
+T4A,Target -> Monmouth,dark,precip,morning,weekday,14.730973442709725,4.8184,3.0572334058421315,Safe,<- safest
+T4A,Target -> Monmouth,dark,precip,morning,weekend,15.25233018696364,4.8184,3.165434622896323,Safe,<- safest
+T4A,Target -> Monmouth,day,dry,evening,weekday,14.214681620839396,4.8184,2.950083351494147,Safe,<- safest
+T4A,Target -> Monmouth,day,dry,evening,weekend,12.519834001175557,4.8184,2.5983384528423454,Safe,<- safest
+T4A,Target -> Monmouth,day,dry,midday,weekday,12.91000137855018,4.8184,2.679312921000785,Safe,<- safest
+T4A,Target -> Monmouth,day,dry,midday,weekend,11.118097351864973,4.8184,2.307425151889626,Safe,<- safest
+T4A,Target -> Monmouth,day,dry,morning,weekday,11.38201145677802,4.8184,2.3621972971895278,Safe,<- safest
+T4A,Target -> Monmouth,day,dry,morning,weekend,10.295514695569953,4.8184,2.136708180219565,Safe,<- safest
+T4A,Target -> Monmouth,day,precip,evening,weekday,15.513785569648418,4.8184,3.219696490463311,Safe,<- safest
+T4A,Target -> Monmouth,day,precip,evening,weekend,14.642732774802287,4.8184,3.0389201342359056,Safe,<- safest
+T4A,Target -> Monmouth,day,precip,midday,weekday,14.241793409823128,4.8184,2.9557100717713616,Safe,<- safest
+T4A,Target -> Monmouth,day,precip,midday,weekend,13.11229455118558,4.8184,2.721296395314955,Safe,<- safest
+T4A,Target -> Monmouth,day,precip,morning,weekday,13.479286965454834,4.8184,2.797461183267233,Safe,<- safest
+T4A,Target -> Monmouth,day,precip,morning,weekend,13.002132169879577,4.8184,2.6984335401543205,Safe,<- safest
+T4A,Target -> Monmouth,twilight,dry,evening,weekday,14.070668620953954,4.8184,2.9201952143769625,Safe,<- safest
+T4A,Target -> Monmouth,twilight,dry,evening,weekend,12.438601043110369,4.8184,2.5814795457227233,Safe,<- safest
+T4A,Target -> Monmouth,twilight,dry,morning,weekday,11.479612288313676,4.8184,2.3824531562995346,Safe,<- safest
+T4A,Target -> Monmouth,twilight,dry,morning,weekend,10.450689104317444,4.8184,2.1689127312629597,Safe,<- safest
+T4A,Target -> Monmouth,twilight,precip,evening,weekday,15.694562787013751,4.8184,3.2572145913609813,Safe,<- safest
+T4A,Target -> Monmouth,twilight,precip,evening,weekend,15.12325235710891,4.8184,3.138646097689879,Safe,<- safest
+T4A,Target -> Monmouth,twilight,precip,morning,weekday,13.90688434030716,4.8184,2.886203789703462,Safe,<- safest
+T4A,Target -> Monmouth,twilight,precip,morning,weekend,13.729040392986823,4.8184,2.8492944531352364,Safe,<- safest
+T4B,Target -> Monmouth,dark,dry,evening,weekday,13.83775434600584,4.862199999999999,2.845986250258287,Safe,<- safest
+T4B,Target -> Monmouth,dark,dry,evening,weekend,13.885764605351037,4.862199999999999,2.8558604346491383,Safe,
+T4B,Target -> Monmouth,dark,dry,late_night,weekday,13.392084898541071,4.862199999999999,2.7543262100573966,Safe,<- safest
+T4B,Target -> Monmouth,dark,dry,late_night,weekend,14.355233125679971,4.862199999999999,2.952415187709262,Safe,
+T4B,Target -> Monmouth,dark,dry,morning,weekday,11.32910742509223,4.862199999999999,2.3300373133750636,Safe,<- safest
+T4B,Target -> Monmouth,dark,dry,morning,weekend,12.623690452956996,4.862199999999999,2.596291895223767,Safe,
+T4B,Target -> Monmouth,dark,precip,evening,weekday,25.25728899230478,4.862199999999999,5.194621568899837,Caution,
+T4B,Target -> Monmouth,dark,precip,evening,weekend,24.830590289857273,4.862199999999999,5.106863207983481,Caution,
+T4B,Target -> Monmouth,dark,precip,late_night,weekday,24.808838048892888,4.862199999999999,5.102389463389596,Caution,
+T4B,Target -> Monmouth,dark,precip,late_night,weekend,24.869596711968452,4.862199999999999,5.1148855892329514,Caution,
+T4B,Target -> Monmouth,dark,precip,morning,weekday,24.715044343372668,4.862199999999999,5.083099079300044,Caution,
+T4B,Target -> Monmouth,dark,precip,morning,weekend,28.006442862136957,4.862199999999999,5.760035140910897,Dangerous,
+T4B,Target -> Monmouth,day,dry,evening,weekday,14.85439855535001,4.862199999999999,3.0550776511352913,Safe,
+T4B,Target -> Monmouth,day,dry,evening,weekend,12.715157310028562,4.862199999999999,2.615103720543903,Safe,
+T4B,Target -> Monmouth,day,dry,midday,weekday,13.526642399317367,4.862199999999999,2.782000411196037,Safe,
+T4B,Target -> Monmouth,day,dry,midday,weekend,11.559843182209722,4.862199999999999,2.377492324916648,Safe,
+T4B,Target -> Monmouth,day,dry,morning,weekday,11.431232180011751,4.862199999999999,2.35104112953226,Safe,
+T4B,Target -> Monmouth,day,dry,morning,weekend,10.462536451009363,4.862199999999999,2.151811207068686,Safe,
+T4B,Target -> Monmouth,day,precip,evening,weekday,26.14351010467676,4.862199999999999,5.376889084092955,Caution,
+T4B,Target -> Monmouth,day,precip,evening,weekend,22.23573872930094,4.862199999999999,4.5731847166510935,Caution,
+T4B,Target -> Monmouth,day,precip,midday,weekday,24.992317997384024,4.862199999999999,5.140125457073759,Caution,
+T4B,Target -> Monmouth,day,precip,midday,weekend,20.63370765619989,4.862199999999999,4.243697843815535,Caution,
+T4B,Target -> Monmouth,day,precip,morning,weekday,24.549065580300088,4.862199999999999,5.048962523199394,Caution,
+T4B,Target -> Monmouth,day,precip,morning,weekend,22.141600212552678,4.862199999999999,4.553823415851402,Caution,
+T4B,Target -> Monmouth,twilight,dry,evening,weekday,14.116889872387725,4.862199999999999,2.9033955560009312,Safe,
+T4B,Target -> Monmouth,twilight,dry,evening,weekend,13.197763422376697,4.862199999999999,2.714360458717597,Safe,
+T4B,Target -> Monmouth,twilight,dry,morning,weekday,12.087202814487028,4.862199999999999,2.485953439695412,Safe,
+T4B,Target -> Monmouth,twilight,dry,morning,weekend,12.402622522140968,4.862199999999999,2.55082524827053,Safe,
+T4B,Target -> Monmouth,twilight,precip,evening,weekday,25.659112219688105,4.862199999999999,5.277263835236747,Caution,
+T4B,Target -> Monmouth,twilight,precip,evening,weekend,24.122950118565843,4.862199999999999,4.9613241163600525,Caution,
+T4B,Target -> Monmouth,twilight,precip,morning,weekday,25.6018010602912,4.862199999999999,5.265476751324751,Caution,
+T4B,Target -> Monmouth,twilight,precip,morning,weekend,27.114631595530085,4.862199999999999,5.5766179086689345,Caution,
+T4C,Target -> Monmouth,dark,dry,evening,weekday,16.243598037906953,4.7485,3.420785098011362,Safe,
+T4C,Target -> Monmouth,dark,dry,evening,weekend,15.292545527218959,4.7485,3.2205002689731406,Safe,
+T4C,Target -> Monmouth,dark,dry,late_night,weekday,15.285443663737992,4.7485,3.2190046675240587,Safe,
+T4C,Target -> Monmouth,dark,dry,late_night,weekend,15.240363010254041,4.7485,3.209511005634209,Safe,
+T4C,Target -> Monmouth,dark,dry,morning,weekday,13.015296648101284,4.7485,2.7409280084450423,Safe,
+T4C,Target -> Monmouth,dark,dry,morning,weekend,13.495312199314315,4.7485,2.8420158364355723,Safe,
+T4C,Target -> Monmouth,dark,precip,evening,weekday,24.725778477506296,4.7485,5.207071386228556,Caution,
+T4C,Target -> Monmouth,dark,precip,evening,weekend,25.297601098764055,4.7485,5.327493123884185,Caution,
+T4C,Target -> Monmouth,dark,precip,late_night,weekday,23.71925191259401,4.7485,4.995104119741815,Caution,
+T4C,Target -> Monmouth,dark,precip,late_night,weekend,24.765523526196656,4.7485,5.215441408065001,Caution,
+T4C,Target -> Monmouth,dark,precip,morning,weekday,22.46916433643815,4.7485,4.731844653351195,Caution,
+T4C,Target -> Monmouth,dark,precip,morning,weekend,25.838679566885997,4.7485,5.4414403636697894,Caution,
+T4C,Target -> Monmouth,day,dry,evening,weekday,17.613050492756294,4.7485,3.7091819506699575,Safe,
+T4C,Target -> Monmouth,day,dry,evening,weekend,14.610412667002787,4.7485,3.076847987154425,Safe,
+T4C,Target -> Monmouth,day,dry,midday,weekday,15.107479535562652,4.7485,3.18152670012902,Safe,
+T4C,Target -> Monmouth,day,dry,midday,weekend,12.326755647444742,4.7485,2.5959262182678198,Safe,
+T4C,Target -> Monmouth,day,dry,morning,weekday,13.487489176075545,4.7485,2.8403683639203003,Safe,
+T4C,Target -> Monmouth,day,dry,morning,weekend,11.587826629856135,4.7485,2.440313073571893,Safe,
+T4C,Target -> Monmouth,day,precip,evening,weekday,24.610641333605678,4.7485,5.182824330547684,Caution,
+T4C,Target -> Monmouth,day,precip,evening,weekend,21.14888859795526,4.7485,4.453804064010795,Caution,
+T4C,Target -> Monmouth,day,precip,midday,weekday,22.069463700198963,4.7485,4.6476705696954745,Caution,
+T4C,Target -> Monmouth,day,precip,midday,weekend,18.12975833206635,4.7485,3.817996911038507,Safe,
+T4C,Target -> Monmouth,day,precip,morning,weekday,21.19286604317466,4.7485,4.463065398162506,Caution,
+T4C,Target -> Monmouth,day,precip,morning,weekend,18.43478963661429,4.7485,3.8822343132808865,Safe,
+T4C,Target -> Monmouth,twilight,dry,evening,weekday,16.173746987122602,4.7485,3.4060749683316,Safe,
+T4C,Target -> Monmouth,twilight,dry,evening,weekend,14.568391575647375,4.7485,3.067998647077472,Safe,
+T4C,Target -> Monmouth,twilight,dry,morning,weekday,13.77711952036849,4.7485,2.901362434530587,Safe,
+T4C,Target -> Monmouth,twilight,dry,morning,weekend,13.081204489522035,4.7485,2.754807726549865,Safe,
+T4C,Target -> Monmouth,twilight,precip,evening,weekday,24.063919793611618,4.7485,5.067688700349925,Caution,
+T4C,Target -> Monmouth,twilight,precip,evening,weekend,23.71687584451351,4.7485,4.994603736867118,Caution,
+T4C,Target -> Monmouth,twilight,precip,morning,weekday,22.402128268676044,4.7485,4.717727338880919,Caution,
+T4C,Target -> Monmouth,twilight,precip,morning,weekend,23.950983671100705,4.7485,5.043905163967717,Caution,
+T5A,Monmouth -> Johnny Mac's,dark,dry,evening,weekday,44.77810802922658,8.804900000000004,5.085589618192889,Caution,<- safest
+T5A,Monmouth -> Johnny Mac's,dark,dry,evening,weekend,43.77122617343812,8.804900000000004,4.971234900275768,Caution,<- safest
+T5A,Monmouth -> Johnny Mac's,dark,dry,late_night,weekday,46.460008083106736,8.804900000000004,5.276608261661884,Caution,<- safest
+T5A,Monmouth -> Johnny Mac's,dark,dry,late_night,weekend,47.36279482975518,8.804900000000004,5.3791405728350306,Caution,<- safest
+T5A,Monmouth -> Johnny Mac's,dark,dry,morning,weekday,35.84778093618071,8.804900000000004,4.071344471394417,Safe,<- safest
+T5A,Monmouth -> Johnny Mac's,dark,dry,morning,weekend,38.85158532084823,8.804900000000004,4.4124959194139874,Caution,<- safest
+T5A,Monmouth -> Johnny Mac's,dark,precip,evening,weekday,68.75471677799469,8.804900000000004,7.808687978057066,Dangerous,<- safest
+T5A,Monmouth -> Johnny Mac's,dark,precip,evening,weekend,69.67161398222393,8.804900000000004,7.912822857979523,Dangerous,<- safest
+T5A,Monmouth -> Johnny Mac's,dark,precip,late_night,weekday,67.8322490147122,8.804900000000004,7.703920432340194,Dangerous,<- safest
+T5A,Monmouth -> Johnny Mac's,dark,precip,late_night,weekend,69.30322346269014,8.804900000000004,7.870983595803486,Dangerous,<- safest
+T5A,Monmouth -> Johnny Mac's,dark,precip,morning,weekday,62.08470633457413,8.804900000000004,7.051154054512159,Dangerous,<- safest
+T5A,Monmouth -> Johnny Mac's,dark,precip,morning,weekend,75.09094564285817,8.804900000000004,8.52831328497293,Dangerous,<- safest
+T5A,Monmouth -> Johnny Mac's,day,dry,evening,weekday,50.03890504081701,8.804900000000004,5.683074769823279,Dangerous,<- safest
+T5A,Monmouth -> Johnny Mac's,day,dry,evening,weekend,42.65055496662414,8.804900000000004,4.843956770278382,Caution,<- safest
+T5A,Monmouth -> Johnny Mac's,day,dry,midday,weekday,45.12293487489322,8.804900000000004,5.124752680313598,Caution,<- safest
+T5A,Monmouth -> Johnny Mac's,day,dry,midday,weekend,36.375295466631016,8.804900000000004,4.131255944602551,Caution,<- safest
+T5A,Monmouth -> Johnny Mac's,day,dry,morning,weekday,36.51898992059946,8.804900000000004,4.147575772649257,Caution,<- safest
+T5A,Monmouth -> Johnny Mac's,day,dry,morning,weekend,32.89208282392103,8.804900000000004,3.735656603018889,Safe,<- safest
+T5A,Monmouth -> Johnny Mac's,day,precip,evening,weekday,63.87132231048889,8.804900000000004,7.254065612385021,Dangerous,<- safest
+T5A,Monmouth -> Johnny Mac's,day,precip,evening,weekend,56.697303233626464,8.804900000000004,6.439289853788963,Dangerous,<- safest
+T5A,Monmouth -> Johnny Mac's,day,precip,midday,weekday,59.379047477503796,8.804900000000004,6.743863925485102,Dangerous,<- safest
+T5A,Monmouth -> Johnny Mac's,day,precip,midday,weekend,46.84341559700674,8.804900000000004,5.320153050802022,Caution,<- safest
+T5A,Monmouth -> Johnny Mac's,day,precip,morning,weekday,51.396010206430724,8.804900000000004,5.83720544315446,Dangerous,<- safest
+T5A,Monmouth -> Johnny Mac's,day,precip,morning,weekend,47.75940164774328,8.804900000000004,5.424184448175819,Caution,<- safest
+T5A,Monmouth -> Johnny Mac's,twilight,dry,evening,weekday,43.315056272302336,8.804900000000004,4.919426259503495,Caution,<- safest
+T5A,Monmouth -> Johnny Mac's,twilight,dry,evening,weekend,40.26679193773338,8.804900000000004,4.573225356078248,Caution,<- safest
+T5A,Monmouth -> Johnny Mac's,twilight,dry,morning,weekday,36.305135860916884,8.804900000000004,4.123287698999065,Caution,<- safest
+T5A,Monmouth -> Johnny Mac's,twilight,dry,morning,weekend,36.278724411836954,8.804900000000004,4.1202880682162135,Caution,<- safest
+T5A,Monmouth -> Johnny Mac's,twilight,precip,evening,weekday,68.90511029751008,8.804900000000004,7.825768639906194,Dangerous,<- safest
+T5A,Monmouth -> Johnny Mac's,twilight,precip,evening,weekend,67.66709360027848,8.804900000000004,7.685163215968205,Dangerous,<- safest
+T5A,Monmouth -> Johnny Mac's,twilight,precip,morning,weekday,63.41681747546078,8.804900000000004,7.202446078372356,Dangerous,<- safest
+T5A,Monmouth -> Johnny Mac's,twilight,precip,morning,weekend,70.36376373084826,8.804900000000004,7.9914324672453105,Dangerous,<- safest
+T5B,Monmouth -> Johnny Mac's,dark,dry,evening,weekday,46.03082030851717,8.763200000000001,5.252741043057007,Caution,
+T5B,Monmouth -> Johnny Mac's,dark,dry,evening,weekend,48.191910102107734,8.763200000000001,5.499350705462357,Caution,
+T5B,Monmouth -> Johnny Mac's,dark,dry,late_night,weekday,46.99583743084486,8.763200000000001,5.362862587963855,Caution,
+T5B,Monmouth -> Johnny Mac's,dark,dry,late_night,weekend,49.498018490437126,8.763200000000001,5.648395391002958,Dangerous,
+T5B,Monmouth -> Johnny Mac's,dark,dry,morning,weekday,38.380808284652964,8.763200000000001,4.379770892442596,Caution,
+T5B,Monmouth -> Johnny Mac's,dark,dry,morning,weekend,42.33634498270894,8.763200000000001,4.83115128979242,Caution,
+T5B,Monmouth -> Johnny Mac's,dark,precip,evening,weekday,85.26885672479241,8.763200000000001,9.730333294320841,Dangerous,
+T5B,Monmouth -> Johnny Mac's,dark,precip,evening,weekend,80.54348776606491,8.763200000000001,9.191104592621976,Dangerous,
+T5B,Monmouth -> Johnny Mac's,dark,precip,late_night,weekday,80.87217591203945,8.763200000000001,9.228612369002127,Dangerous,
+T5B,Monmouth -> Johnny Mac's,dark,precip,late_night,weekend,76.6541677987047,8.763200000000001,8.747280422528837,Dangerous,
+T5B,Monmouth -> Johnny Mac's,dark,precip,morning,weekday,77.0715526798129,8.763200000000001,8.794909699631743,Dangerous,
+T5B,Monmouth -> Johnny Mac's,dark,precip,morning,weekend,80.14556397612671,8.763200000000001,9.145696090027238,Dangerous,
+T5B,Monmouth -> Johnny Mac's,day,dry,evening,weekday,52.32519506250611,8.763200000000001,5.971014590846506,Dangerous,
+T5B,Monmouth -> Johnny Mac's,day,dry,evening,weekend,46.51578206678345,8.763200000000001,5.308081758579451,Caution,
+T5B,Monmouth -> Johnny Mac's,day,dry,midday,weekday,49.012454113525216,8.763200000000001,5.592985908518031,Dangerous,
+T5B,Monmouth -> Johnny Mac's,day,dry,midday,weekend,42.99681631962811,8.763200000000001,4.906520029170634,Caution,
+T5B,Monmouth -> Johnny Mac's,day,dry,morning,weekday,41.802534269447406,8.763200000000001,4.770236245828852,Caution,
+T5B,Monmouth -> Johnny Mac's,day,dry,morning,weekend,38.51605272225326,8.763200000000001,4.395204117474582,Caution,
+T5B,Monmouth -> Johnny Mac's,day,precip,evening,weekday,80.30886342167906,8.763200000000001,9.164330772055761,Dangerous,
+T5B,Monmouth -> Johnny Mac's,day,precip,evening,weekend,68.09874699292043,8.763200000000001,7.7709908472841445,Dangerous,
+T5B,Monmouth -> Johnny Mac's,day,precip,midday,weekday,75.8150151037699,8.763200000000001,8.65152171624177,Dangerous,
+T5B,Monmouth -> Johnny Mac's,day,precip,midday,weekend,61.595903003196206,8.763200000000001,7.028928131640976,Dangerous,
+T5B,Monmouth -> Johnny Mac's,day,precip,morning,weekday,69.13664836672417,8.763200000000001,7.889429474019098,Dangerous,
+T5B,Monmouth -> Johnny Mac's,day,precip,morning,weekend,61.508190740311015,8.763200000000001,7.018918972556944,Dangerous,
+T5B,Monmouth -> Johnny Mac's,twilight,dry,evening,weekday,44.97989778683151,8.763200000000001,5.132816526706169,Caution,
+T5B,Monmouth -> Johnny Mac's,twilight,dry,evening,weekend,44.653864615040376,8.763200000000001,5.095611718897249,Caution,
+T5B,Monmouth -> Johnny Mac's,twilight,dry,morning,weekday,38.24518552691864,8.763200000000001,4.3642944959510945,Caution,
+T5B,Monmouth -> Johnny Mac's,twilight,dry,morning,weekend,40.14419418648474,8.763200000000001,4.580997145618579,Caution,
+T5B,Monmouth -> Johnny Mac's,twilight,precip,evening,weekday,84.06261238085132,8.763200000000001,9.592684450982667,Dangerous,
+T5B,Monmouth -> Johnny Mac's,twilight,precip,evening,weekend,77.40101038576694,8.763200000000001,8.832505293245267,Dangerous,
+T5B,Monmouth -> Johnny Mac's,twilight,precip,morning,weekday,76.00986321180758,8.763200000000001,8.67375652864337,Dangerous,
+T5B,Monmouth -> Johnny Mac's,twilight,precip,morning,weekend,76.12383047196107,8.763200000000001,8.6867617390863,Dangerous,
+T6A,Johnny Mac's -> Monmouth,dark,dry,evening,weekday,49.00153226031302,8.757800000000001,5.595187405548541,Dangerous,
+T6A,Johnny Mac's -> Monmouth,dark,dry,evening,weekend,49.1671658553425,8.757800000000001,5.614100099950044,Dangerous,
+T6A,Johnny Mac's -> Monmouth,dark,dry,late_night,weekday,50.582806178267745,8.757800000000001,5.77574347190707,Dangerous,
+T6A,Johnny Mac's -> Monmouth,dark,dry,late_night,weekend,51.93994486058281,8.757800000000001,5.930706896775766,Dangerous,
+T6A,Johnny Mac's -> Monmouth,dark,dry,morning,weekday,38.96298511684825,8.757800000000001,4.448946666611278,Caution,
+T6A,Johnny Mac's -> Monmouth,dark,dry,morning,weekend,42.469085013922296,8.757800000000001,4.84928692296265,Caution,
+T6A,Johnny Mac's -> Monmouth,dark,precip,evening,weekday,73.98654308361073,8.757800000000001,8.448074069242358,Dangerous,
+T6A,Johnny Mac's -> Monmouth,dark,precip,evening,weekend,75.1629936673321,8.757800000000001,8.582405817366473,Dangerous,
+T6A,Johnny Mac's -> Monmouth,dark,precip,late_night,weekday,73.13132725607038,8.757800000000001,8.350422167218978,Dangerous,
+T6A,Johnny Mac's -> Monmouth,dark,precip,late_night,weekend,74.2695118897509,8.757800000000001,8.480384558879043,Dangerous,
+T6A,Johnny Mac's -> Monmouth,dark,precip,morning,weekday,66.75519882853699,8.757800000000001,7.622370781307747,Dangerous,
+T6A,Johnny Mac's -> Monmouth,dark,precip,morning,weekend,78.34026729254961,8.757800000000001,8.945199398541826,Dangerous,
+T6A,Johnny Mac's -> Monmouth,day,dry,evening,weekday,52.48589606399908,8.757800000000001,5.99304574938901,Dangerous,
+T6A,Johnny Mac's -> Monmouth,day,dry,evening,weekend,47.30192964617064,8.757800000000001,5.401120103926858,Caution,
+T6A,Johnny Mac's -> Monmouth,day,dry,midday,weekday,48.505129125014726,8.757800000000001,5.538506145951577,Caution,
+T6A,Johnny Mac's -> Monmouth,day,dry,midday,weekend,41.907689520578344,8.757800000000001,4.785184580668472,Caution,
+T6A,Johnny Mac's -> Monmouth,day,dry,morning,weekday,39.177229332716486,8.757800000000001,4.473409912616922,Caution,
+T6A,Johnny Mac's -> Monmouth,day,dry,morning,weekend,36.98025056514406,8.757800000000001,4.222550248366491,Caution,
+T6A,Johnny Mac's -> Monmouth,day,precip,evening,weekday,68.42638519034912,8.757800000000001,7.813193403634373,Dangerous,
+T6A,Johnny Mac's -> Monmouth,day,precip,evening,weekend,62.66872740286543,8.757800000000001,7.155761424429128,Dangerous,
+T6A,Johnny Mac's -> Monmouth,day,precip,midday,weekday,64.96619120757947,8.757800000000001,7.418094864872395,Dangerous,
+T6A,Johnny Mac's -> Monmouth,day,precip,midday,weekend,54.09078797283852,8.757800000000001,6.176298610705715,Dangerous,
+T6A,Johnny Mac's -> Monmouth,day,precip,morning,weekday,56.42051244269849,8.757800000000001,6.44231570059815,Dangerous,
+T6A,Johnny Mac's -> Monmouth,day,precip,morning,weekend,53.82448611220801,8.757800000000001,6.145891218366256,Dangerous,
+T6A,Johnny Mac's -> Monmouth,twilight,dry,evening,weekday,47.150234437770095,8.757800000000001,5.383798949253247,Caution,
+T6A,Johnny Mac's -> Monmouth,twilight,dry,evening,weekend,45.80422788999696,8.757800000000001,5.230106635227677,Caution,
+T6A,Johnny Mac's -> Monmouth,twilight,dry,morning,weekday,38.50924991269151,8.757800000000001,4.3971373989690905,Caution,
+T6A,Johnny Mac's -> Monmouth,twilight,dry,morning,weekend,39.75806024962773,8.757800000000001,4.539731467906064,Caution,
+T6A,Johnny Mac's -> Monmouth,twilight,precip,evening,weekday,74.98748498706847,8.757800000000001,8.56236554694883,Dangerous,
+T6A,Johnny Mac's -> Monmouth,twilight,precip,evening,weekend,74.68383001377065,8.757800000000001,8.527693029501775,Dangerous,
+T6A,Johnny Mac's -> Monmouth,twilight,precip,morning,weekday,68.20785078769215,8.757800000000001,7.788240287251609,Dangerous,
+T6A,Johnny Mac's -> Monmouth,twilight,precip,morning,weekend,74.75770791715401,8.757800000000001,8.536128698663363,Dangerous,
+T6B,Johnny Mac's -> Monmouth,dark,dry,evening,weekday,47.2070322471858,8.8264,5.348390311699651,Caution,
+T6B,Johnny Mac's -> Monmouth,dark,dry,evening,weekend,47.51812107042645,8.8264,5.3836355785401135,Caution,<- safest
+T6B,Johnny Mac's -> Monmouth,dark,dry,late_night,weekday,47.867435494470854,8.8264,5.423211671176341,Caution,
+T6B,Johnny Mac's -> Monmouth,dark,dry,late_night,weekend,49.06127995114284,8.8264,5.558470038876875,Caution,<- safest
+T6B,Johnny Mac's -> Monmouth,dark,dry,morning,weekday,37.43681123580013,8.8264,4.241458718820825,Caution,<- safest
+T6B,Johnny Mac's -> Monmouth,dark,dry,morning,weekend,40.92618387829123,8.8264,4.636792336432888,Caution,<- safest
+T6B,Johnny Mac's -> Monmouth,dark,precip,evening,weekday,71.8780138037835,8.8264,8.143525537453947,Dangerous,<- safest
+T6B,Johnny Mac's -> Monmouth,dark,precip,evening,weekend,72.53173654260087,8.8264,8.217590018875292,Dangerous,<- safest
+T6B,Johnny Mac's -> Monmouth,dark,precip,late_night,weekday,70.472676277718,8.8264,7.984305750670488,Dangerous,<- safest
+T6B,Johnny Mac's -> Monmouth,dark,precip,late_night,weekend,70.72985080209953,8.8264,8.013442717540508,Dangerous,<- safest
+T6B,Johnny Mac's -> Monmouth,dark,precip,morning,weekday,65.55509616341854,8.8264,7.4271612620568455,Dangerous,<- safest
+T6B,Johnny Mac's -> Monmouth,dark,precip,morning,weekend,75.9484183648944,8.8264,8.604688022851263,Dangerous,<- safest
+T6B,Johnny Mac's -> Monmouth,day,dry,evening,weekday,51.60925567702765,8.8264,5.847146705001773,Dangerous,<- safest
+T6B,Johnny Mac's -> Monmouth,day,dry,evening,weekend,46.930199262337396,8.8264,5.317026110570266,Caution,
+T6B,Johnny Mac's -> Monmouth,day,dry,midday,weekday,47.17373058428704,8.8264,5.344617350707768,Caution,<- safest
+T6B,Johnny Mac's -> Monmouth,day,dry,midday,weekend,40.888603621828565,8.8264,4.6325346258756195,Caution,<- safest
+T6B,Johnny Mac's -> Monmouth,day,dry,morning,weekday,38.341353604759554,8.8264,4.343940180000856,Caution,<- safest
+T6B,Johnny Mac's -> Monmouth,day,dry,morning,weekend,36.526604981356634,8.8264,4.138335559385099,Caution,<- safest
+T6B,Johnny Mac's -> Monmouth,day,precip,evening,weekday,66.14230736849477,8.8264,7.493690221210774,Dangerous,<- safest
+T6B,Johnny Mac's -> Monmouth,day,precip,evening,weekend,60.33702553591863,8.8264,6.835972257762919,Dangerous,<- safest
+T6B,Johnny Mac's -> Monmouth,day,precip,midday,weekday,62.441346396417615,8.8264,7.074384391871841,Dangerous,<- safest
+T6B,Johnny Mac's -> Monmouth,day,precip,midday,weekend,51.35685442899344,8.8264,5.8185505335123535,Dangerous,<- safest
+T6B,Johnny Mac's -> Monmouth,day,precip,morning,weekday,55.1558540515275,8.8264,6.248963796284725,Dangerous,<- safest
+T6B,Johnny Mac's -> Monmouth,day,precip,morning,weekend,52.17636082672967,8.8264,5.9113977189714575,Dangerous,<- safest
+T6B,Johnny Mac's -> Monmouth,twilight,dry,evening,weekday,45.67241585874316,8.8264,5.174523685618504,Caution,
+T6B,Johnny Mac's -> Monmouth,twilight,dry,evening,weekend,44.795527860091916,8.8264,5.07517536709099,Caution,
+T6B,Johnny Mac's -> Monmouth,twilight,dry,morning,weekday,37.274989717283795,8.8264,4.223124911321014,Caution,<- safest
+T6B,Johnny Mac's -> Monmouth,twilight,dry,morning,weekend,38.82905512429419,8.8264,4.3991950426328055,Caution,<- safest
+T6B,Johnny Mac's -> Monmouth,twilight,precip,evening,weekday,71.02143565261679,8.8264,8.046478253038249,Dangerous,<- safest
+T6B,Johnny Mac's -> Monmouth,twilight,precip,evening,weekend,70.26900303210746,8.8264,7.96123029005115,Dangerous,<- safest
+T6B,Johnny Mac's -> Monmouth,twilight,precip,morning,weekday,65.46955785286592,8.8264,7.417470073061035,Dangerous,<- safest
+T6B,Johnny Mac's -> Monmouth,twilight,precip,morning,weekend,71.03322437295259,8.8264,8.047813873487785,Dangerous,<- safest
+T6C,Johnny Mac's -> Monmouth,dark,dry,evening,weekday,45.957624568693625,8.777400000000002,5.2359040910399,Caution,<- safest
+T6C,Johnny Mac's -> Monmouth,dark,dry,evening,weekend,48.152998589640596,8.777400000000002,5.486020756675164,Caution,
+T6C,Johnny Mac's -> Monmouth,dark,dry,late_night,weekday,46.92533694313815,8.777400000000002,5.346154549540654,Caution,<- safest
+T6C,Johnny Mac's -> Monmouth,dark,dry,late_night,weekend,49.452875396554184,8.777400000000002,5.63411436149135,Dangerous,
+T6C,Johnny Mac's -> Monmouth,dark,dry,morning,weekday,38.31517399443316,8.777400000000002,4.365207691848743,Caution,
+T6C,Johnny Mac's -> Monmouth,dark,dry,morning,weekend,42.28661952312521,8.777400000000002,4.817670326420717,Caution,
+T6C,Johnny Mac's -> Monmouth,dark,precip,evening,weekday,85.29121791700688,8.777400000000002,9.71713923451214,Dangerous,
+T6C,Johnny Mac's -> Monmouth,dark,precip,evening,weekend,80.59834094558964,8.777400000000002,9.182484670356782,Dangerous,
+T6C,Johnny Mac's -> Monmouth,dark,precip,late_night,weekday,80.90354095435171,8.777400000000002,9.217255788086643,Dangerous,
+T6C,Johnny Mac's -> Monmouth,dark,precip,late_night,weekend,76.70728897705834,8.777400000000002,8.739181189994568,Dangerous,
+T6C,Johnny Mac's -> Monmouth,dark,precip,morning,weekday,77.09497039161755,8.777400000000002,8.783349328003457,Dangerous,
+T6C,Johnny Mac's -> Monmouth,dark,precip,morning,weekend,80.18816125799395,8.777400000000002,9.135753327636195,Dangerous,
+T6C,Johnny Mac's -> Monmouth,day,dry,evening,weekday,52.255902768436044,8.777400000000002,5.9534603377350965,Dangerous,
+T6C,Johnny Mac's -> Monmouth,day,dry,evening,weekend,46.48609591974412,8.777400000000002,5.2961122792334985,Caution,<- safest
+T6C,Johnny Mac's -> Monmouth,day,dry,midday,weekday,49.00519866968267,8.777400000000002,5.583111020311557,Dangerous,
+T6C,Johnny Mac's -> Monmouth,day,dry,midday,weekend,42.997594917110554,8.777400000000002,4.898671009309197,Caution,
+T6C,Johnny Mac's -> Monmouth,day,dry,morning,weekday,41.740347532463026,8.777400000000002,4.75543412997733,Caution,
+T6C,Johnny Mac's -> Monmouth,day,dry,morning,weekend,38.47338384972629,8.777400000000002,4.383232375159647,Caution,
+T6C,Johnny Mac's -> Monmouth,day,precip,evening,weekday,80.32665185469074,8.777400000000002,9.151531416443447,Dangerous,
+T6C,Johnny Mac's -> Monmouth,day,precip,evening,weekend,68.15367654109536,8.777400000000002,7.764677073062108,Dangerous,
+T6C,Johnny Mac's -> Monmouth,day,precip,midday,weekday,75.87333913856571,8.777400000000002,8.644170157286405,Dangerous,
+T6C,Johnny Mac's -> Monmouth,day,precip,midday,weekend,61.655791908467044,8.777400000000002,7.024379874275644,Dangerous,
+T6C,Johnny Mac's -> Monmouth,day,precip,morning,weekday,69.15479966477088,8.777400000000002,7.87873398327191,Dangerous,
+T6C,Johnny Mac's -> Monmouth,day,precip,morning,weekend,61.54206408805571,8.777400000000002,7.0114229826663585,Dangerous,
+T6C,Johnny Mac's -> Monmouth,twilight,dry,evening,weekday,44.911068717923214,8.777400000000002,5.116671077759155,Caution,<- safest
+T6C,Johnny Mac's -> Monmouth,twilight,dry,evening,weekend,44.620375160764986,8.777400000000002,5.083552664885385,Caution,<- safest
+T6C,Johnny Mac's -> Monmouth,twilight,dry,morning,weekday,38.19230723255102,8.777400000000002,4.3512096101978965,Caution,
+T6C,Johnny Mac's -> Monmouth,twilight,dry,morning,weekend,40.10255221153676,8.777400000000002,4.568841822354769,Caution,
+T6C,Johnny Mac's -> Monmouth,twilight,precip,evening,weekday,84.07284374842277,8.777400000000002,9.578331140021277,Dangerous,
+T6C,Johnny Mac's -> Monmouth,twilight,precip,evening,weekend,77.4456304795773,8.777400000000002,8.823299665000716,Dangerous,
+T6C,Johnny Mac's -> Monmouth,twilight,precip,morning,weekday,76.03000881143977,8.777400000000002,8.662019369225483,Dangerous,
+T6C,Johnny Mac's -> Monmouth,twilight,precip,morning,weekend,76.15279512543688,8.777400000000002,8.676008285532944,Dangerous,

@@ -1,0 +1,25 @@
+road,town,station_id,latitude,longitude,aadt,aadt_year,notes
+NJ 36,Eatontown,6-4-337,40.292686,-74.036186,60884,2025,near Target / Wall St
+NJ 36,West Long Branch,,,,,,near Monmouth Rd
+Monmouth Rd,West Long Branch,6-5-104,40.293350,-74.027242,28687,2025,West Long Branch / Eatontown part
+Monmouth Rd,Ocean,121336,40.261478,-74.012050,9039,2025,Ocean Township / Deal part (toward Corlies Ave)
+Main St,Asbury Park,091306,40.228375,-74.008856,14955,2025,Asbury Park near Johnny Mac's
+Main St,Allenhurst,,,,,,north end near Corlies Ave / Deal Lake Dr
+Norwood Ave,Long Branch,6-7-551,40.266693,-74.001036,13021,2025,West Long Branch / Long Branch part
+Norwood Ave,Deal,091310,40.253780,-74.000235,6411,2025,Deal part (Norwood Ave South)
+Cedar Ave,West Long Branch,6-7-556,40.283022,-74.014340,23281,2025,near campus
+Cedar Ave,Long Branch,121353,40.281310,-73.989876,13194,2025,Long Branch part toward Ocean Ave
+Ocean Ave,Long Branch,121380,40.27328,-73.986344,16038,2025,"Long Branch near The Bluffs: no station on this stretch; uses the Ocean Blvd count (station 121380, same shore road); coordinates = Ocean Ave segments"
+Ocean Blvd,Long Branch,121380,40.296308,-73.981550,16038,2025,
+Larchwood Ave,Ocean,6-4-651,40.271433,-74.009544,2635,2025,
+Park Ave,Ocean,3ss24126,40.270169,-73.997617,22078,2025,on route T1B Park Ave (between Van Court Ave and Woodgate Ave); 2-day count Aug 2024
+Parker Rd,Eatontown,6-4-617,40.288389,-74.038258,3675,2025,
+Wall St,Eatontown,c18276,40.285728,-74.045208,6282,2019,Eatontown part
+Wall St,West Long Branch,3ss24112,40.284697,-74.024403,14853,2025,"West Long Branch part, near Monmouth Rd"
+Locust Ave,West Long Branch,121337,40.289097,-74.017514,8152,2025,
+Palmer Ave,West Long Branch,,,,,,
+Corlies Ave,Ocean,c18248,40.237869,-74.010258,3087,2019,Ocean Township part
+Corlies Ave,Allenhurst,6-8-519,40.235969,-73.999254,2067,2025,"Allenhurst, just east of Norwood Ave"
+Deal Lake Dr,Asbury Park,6-4-341,40.230413,-74.005297,15661,2025,NJ 71 part: count from NJ 71 (Main St) station 6-4-341; coordinates = Deal Lake Dr segments
+Brighton Ave,Long Branch,c18533,40.285739,-73.993614,3215,2019,small street: skip if no station
+2nd Ave,Long Branch,,,,,,small street: skip if no station

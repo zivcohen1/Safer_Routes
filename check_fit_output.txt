@@ -1,0 +1,38 @@
+Extra checks on the models (run after build_model_table.py and train_models.py).
+
+Reads model_table.csv from this folder and uses the same models and settings grid as train_models.py.
+Writes check_fit_output.txt with three checks:
+
+1. Training vs test fit (the "is it overfitting?" check). For every model, the same score on the
+   data it learned from (2020-2024) and on unseen 2025:
+     - explained:  share of the variation in crash counts the model explains (D2 for Poisson deviance,
+                   the count version of R2; 100% = perfect, 0% = no better than one average count)
+     - ranking:    pick two road segments at random; how often does the model correctly say which one had
+                   the higher crash rate per vehicle-km? (50% = coin flip, 100% = always right)
+   A small gap between training and test means the model is not overfitting.
+2. Models alone vs together: the average of random forest and XGBoost, judged on 2024 like every model.
+3. What if 2019 were also used for training (its rows have no earlier years, so no "past crashes")?
+
+=== As used: train 2020-2024 (2019 only feeds past-crash features): training rows 19,776 (2020-2024), test rows 5,504 (2025) ===
+                       model  2024 deviance (choosing) explained: training explained: 2025 test ranking: training ranking: 2025 test  2025 deviance
+               Random forest                     0.410               52.2%                42.9%             80.2%              66.6%          0.369
+     Average of RF + XGBoost                     0.413               51.4%                44.0%             79.2%              66.7%          0.361
+                     XGBoost                     0.420               49.6%                43.7%             77.6%              66.8%          0.364
+          Poisson regression                     0.443               40.9%                39.9%             64.0%              55.9%          0.388
+Condition average (baseline)                     0.463               31.4%                33.3%             46.0%              42.5%          0.431
+           Gradient boosting                     0.496               69.0%                39.4%             87.8%              70.0%          0.391
+                         KNN                     0.657               98.0%                30.5%             97.0%              68.5%          0.449
+Chosen on 2024: Random forest
+
+=== Experiment: train 2019-2024 (2019 rows have no past crashes): training rows 24,800 (2019-2024), test rows 5,504 (2025) ===
+                       model  2024 deviance (choosing) explained: training explained: 2025 test ranking: training ranking: 2025 test  2025 deviance
+               Random forest                     0.409               51.6%                43.0%             78.2%              68.1%          0.368
+     Average of RF + XGBoost                     0.411               50.4%                44.0%             77.2%              67.7%          0.361
+                     XGBoost                     0.418               48.1%                43.3%             75.6%              66.8%          0.366
+          Poisson regression                     0.455               40.2%                40.0%             62.0%              58.6%          0.388
+Condition average (baseline)                     0.462               33.2%                33.5%             44.9%              42.5%          0.430
+           Gradient boosting                     0.466               66.6%                38.8%             85.3%              70.0%          0.395
+                         KNN                     0.541               92.9%                34.3%             93.2%              68.9%          0.424
+Chosen on 2024: Random forest
+
+Random forest, 2025 deviance: 0.369 without 2019 vs 0.368 with 2019 (lower is better)

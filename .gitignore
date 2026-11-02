@@ -1,0 +1,38 @@
+# ---- Raw and large data (see "Data sources" in README to download) ----
+Crash_*.csv*
+crash_*.csv*
+crashes_clean.csv
+crashes_geocoded.csv
+roads.graphml
+cache/
+open-meteo-*.csv
+weather_hourly.csv.xlsx
+model_table.csv
+
+# ---- Course deliverables (kept out of the code repo) ----
+*.docx
+*.pptx
+*.pdf
+~$*
+
+# ---- Secrets: never commit API keys ----
+.env
+.env.*
+!.env.example
+
+# ---- Python ----
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# ---- Web app ----
+web/node_modules/
+web/.next/
+web/.vercel/
+web/next-env.d.ts
+
+# ---- System files ----
+.DS_Store
+Thumbs.db
+desktop.ini

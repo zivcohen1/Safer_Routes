@@ -1,0 +1,12 @@
+# Python packages for the data pipeline and models (python 3.10+)
+pandas>=2.2
+numpy>=1.26
+shapely>=2.0
+pyproj>=3.6
+scikit-learn>=1.5
+scipy>=1.11
+xgboost>=2.0
+# only for build_routes.py (rebuilding the routes from OpenStreetMap)
+networkx>=3.0
+osmnx>=1.9
+folium>=0.15
