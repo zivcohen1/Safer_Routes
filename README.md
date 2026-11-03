@@ -83,28 +83,6 @@ Steps 1–4 need the raw NJDOT crash files and the OpenStreetMap download; their
 Crash data covers the 196 road segments of the pilot area around Monmouth University. A route mostly outside it shows
 "No crash data" instead of a verdict. Without a Google key the app still works for the pilot trips (study routes).
 
-### Run locally
-
-```
-cd web
-npm install
-npm test        # checks the app adds up risk exactly like train_models.py
-npm run dev     # http://localhost:3000
-```
-
-Tip: the project folder is inside OneDrive; `node_modules` is large, so a local install there makes OneDrive sync a lot.
-Vercel builds the app itself, so a local install is optional.
-
-### Deploy on Vercel
-
-1. vercel.com → Add New → Project → import this GitHub repository.
-2. **Root Directory: `web`** (Framework: Next.js is detected).
-3. Environment Variables (see `web/.env.example`):
-   - `GOOGLE_MAPS_SERVER_KEY`: Google key with the **Routes API** enabled (server side)
-   - `NEXT_PUBLIC_GOOGLE_MAPS_KEY`: Google key with the **Maps JavaScript API** enabled, restricted to your Vercel domain
-4. Deploy. Changing a variable needs a redeploy.
-
-Never put API keys in the code or in GitHub.
 
 ## Data sources
 
