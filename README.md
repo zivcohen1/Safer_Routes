@@ -57,16 +57,25 @@ Steps 1–4 need the raw NJDOT crash files and the OpenStreetMap download; their
 
 ## The app (`web/`)
 
-1. You pick a trip and a departure time.
-2. The server asks the **Google Routes API** for Google's route options (key stays on the server).
+1. You type a trip from A to B (any place or address) and a departure time.
+2. The server asks the **Google Routes API** for Google's route options (key stays on the server) and keeps them
+   in **Google's own order**.
 3. It takes the **National Weather Service** hourly forecast for that hour (wet = 50%+ chance of rain or snow),
    the **sun's position** (day, dusk or dark), the time of day and weekday or weekend.
-4. Each Google route is matched to the road segments it drives on; the model's risk per km for that condition is added
-   up along the route. Labels: Safe / Caution / Dangerous by risk per km; the lowest risk for the whole trip is marked safest.
-5. Each option lists its reasons: the highest-risk stretch, how much rain changes the risk, past alcohol and dark crashes,
-   and the busiest road.
+4. Each route is matched to the road segments it drives on; the model's risk per km for that condition is added
+   up along the route.
+5. The routes are compared with each other. The one with the lowest crash risk for the trip (at least 5% below the
+   others) is marked **Safer route**, the others **Riskier**, each with "because" reasons: the stretch that makes
+   the difference, how much rain raises each route's risk, past drunk-driving crashes at night, crashes per mile.
+   Each route also shows its risk level for the conditions (Safe / Caution / Dangerous by risk per km).
+   The user picks the route.
+6. The map is satellite with road names by default (Google Maps with the browser key; otherwise free Esri imagery,
+   with an OpenStreetMap street view on the toggle). Each route has a callout (time + Safer / Riskier); tap one to
+   select it. The selected route is colored by risk: green lower, orange medium, red higher, blue where we have no
+   crash data.
 
-Without a Google key the app still works, using the 16 study routes.
+Crash data covers the 196 road segments of the pilot area around Monmouth University. A route mostly outside it shows
+"No crash data" instead of a verdict. Without a Google key the app still works for the pilot trips (study routes).
 
 ### Run locally
 
@@ -97,6 +106,7 @@ Never put API keys in the code or in GitHub.
 - NJDOT Traffic Count Data System (TCDS): https://njdot.public.ms2soft.com/tcds/tsearch.asp?loc=Njdot&mod=TCDS
 - Open-Meteo historical weather: https://open-meteo.com/en/docs/historical-weather-api
 - OpenStreetMap via OSMnx: https://www.openstreetmap.org
+- App map without a Google key: Esri World Imagery (satellite) and OpenStreetMap tiles
 - Live: Google Routes API, National Weather Service API (https://api.weather.gov)
 
 ## Assumptions and limits

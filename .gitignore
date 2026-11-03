@@ -36,3 +36,6 @@ web/next-env.d.ts
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# screenshots and files from Claude, not part of the project
+Claude outputs/

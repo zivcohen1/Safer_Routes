@@ -54,11 +54,40 @@ for (const [local, want] of cases) {
   ok(got === want, `${local} expected ${want}`);
 }
 
-// 4. A full evaluation in study-route mode
+// 4. A full evaluation in study-route mode (kept in the order given, one route marked safer, the other riskier)
+const show = (res) => {
+  for (const o of res.options) {
+    console.log(`   ${o.name} ${o.via} [${o.verdict}] ${o.label}, ${o.riskPerKm?.toFixed(2)}/km: ${o.verdictText}`);
+    o.because.forEach((b) => console.log(`        because: ${b}`));
+  }
+  console.log(`   Summary: ${res.summary.headline}`);
+  res.summary.why.forEach((w) => console.log(`     - ${w}`));
+};
 const res = scorer.evaluate(scorer.pilotRoutes('CAMPUS', 'JOHNNY_MACS'), conditionsAt(nyLocalToDate('2026-11-06T23:30'), 'precip'));
 console.log(`4. Monmouth -> Johnny Mac's, Fri 11:30 pm, rain (${res.conditionKey}):`);
-for (const o of res.options) console.log(`   ${o.safest ? '*' : ' '} ${o.name}: ${o.label}, ${o.riskPerKm.toFixed(2)}/km, trip ${o.tripRisk.toFixed(1)} | ${o.reasons[0]}`);
-ok(res.options.filter((o) => o.safest).length === 1, 'exactly one safest option');
+show(res);
+ok(res.options.filter((o) => o.verdict === 'safer').length === 1, 'exactly one safer option');
+ok(res.options.filter((o) => o.verdict === 'riskier').every((o) => o.because.length > 0), 'riskier routes explain why');
+ok(res.options.find((o) => o.verdict === 'safer').because.length > 0, 'safer route explains why');
+
+// 5. As if Google had returned the Target -> Monmouth options: Google's order must stay as it is
+const times = [12, 10, 11];
+const fake = scorer.pilotRoutes('TARGET', 'CAMPUS').map((o, i) => ({ id: `G${i + 1}`, source: 'Google Maps', path: o.path, minutes: times[i], description: `via test ${o.id}` }));
+const g = scorer.evaluate(fake, conditionsAt(nyLocalToDate('2026-11-07T23:30'), 'dry'));
+console.log(`5. Google-style Target -> Monmouth, Sat 11:30 pm, dry:`);
+show(g);
+ok(g.options.map((o) => o.id).join() === 'G1,G2,G3' && g.options.map((o) => o.minutes).join() === times.join(), 'Google order kept');
+ok(g.options.map((o) => o.name).join() === 'Route 1,Route 2,Route 3', 'named in Google order');
+ok(g.options.every((o) => o.covered && o.pieces.length > 0), 'Google-style options matched to segments');
+const leaked = Object.keys(g.options[0]).filter((k) => k.startsWith('_'));
+ok(!leaked.length, `internal fields left in output: ${leaked}`);
+
+// 6. A route outside the pilot area is not scored and says so
+const far = [{ id: 'G1', source: 'Google Maps', minutes: 20, path: [[40.40, -74.30], [40.45, -74.35]] }, fake[0]];
+const h = scorer.evaluate(far, conditionsAt(nyLocalToDate('2026-11-07T14:00'), 'dry'));
+console.log('6. One route outside the pilot area:');
+show(h);
+ok(h.options[0].verdict === 'unscored' && h.options[1].verdict === 'only', 'unscored route handled');
 
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
 process.exit(failures ? 1 : 0);

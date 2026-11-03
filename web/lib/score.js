@@ -10,7 +10,7 @@ import { angleDiff, densify, heading, lineLength, makeProjector, pointToSegment 
 
 const STEP = 10;            // meters between sample points on a route
 const MAX_OFF = 20;         // a route point within 20 m of a segment is on that segment
-const MIN_COVERAGE = 0.6;   // below this share of known road, a route is "not covered"
+const MIN_COVERAGE = 0.6;   // below this share of studied road, a route is not scored
 const LIGHT_FALLBACK = { day: ['twilight', 'dark'], twilight: ['dark', 'day'], dark: ['twilight', 'day'] };
 
 const pct = (x) => `${Math.round(x * 100)}%`;
@@ -60,7 +60,8 @@ export function makeScorer({ segments, risk, facts, meta }) {
           path.push(...(path.length ? pts.slice(1) : pts));
         }
         return { id, source: 'study route', parts: r.segments.map(([sid]) => ({ id: sid, meters: segs[sid].length_m })), path, totalM: r.km * 1000 };
-      });
+      })
+      .sort((a, b) => a.totalM - b.totalM);
   }
 
   // ---- any other line (a Google route): find the segments it drives on ----
@@ -165,36 +166,178 @@ export function makeScorer({ segments, risk, facts, meta }) {
     return out;
   }
 
-  // options: [{ id, name?, source, path, parts?, totalM?, minutes?, description? }]
+  // Colored pieces of a route for the map: each studied segment by its own risk level
+  function pieces(parts, key) {
+    const i = index[key];
+    return parts.map((p) => {
+      const r = risk.rates[p.id][i];
+      return { path: segs[p.id].coords, level: r <= safeCut ? 'low' : r <= cautionCut ? 'medium' : 'high' };
+    });
+  }
+
+  // ---- comparing two routes: what makes `a` riskier than `b` ----
+  // The stretch (road in a town) whose risk differs most between the two routes is the main reason.
+  function biggestGap(a, b) {
+    const sum = (st) => st.reduce((m, x) => m.set(x.name, (m.get(x.name) || 0) + x.risk), new Map());
+    const ra = sum(a._st);
+    const rb = sum(b._st);
+    let best = null;
+    for (const [name, r] of ra) {
+      const gap = r - (rb.get(name) || 0);
+      if (!best || gap > best.gap) best = { name, gap, risk: r, onOther: rb.has(name) };
+    }
+    if (!best || best.gap <= 0) return null;
+    const [road, town] = best.name.split('|');
+    return { road, town, share: best.risk / a._total, onOther: best.onOther };
+  }
+
+  const isNight = (cond) => cond.tod === 'late_night' || cond.tod === 'evening' || cond.light !== 'day';
+  const perMile = (o) => ((o._facts.crashes || 0) / Math.max(o.km, 0.1)) * 1.609;
+
+  // Why `a` is riskier than `b` (shown on the riskier route's card)
+  function whyRiskier(a, b, cond) {
+    const out = [];
+    const g = biggestGap(a, b);
+    if (g) {
+      out.push(g.onOther
+        ? `More of the trip on ${g.road} in ${g.town}, which carries ${pct(g.share)} of its risk.`
+        : `It uses ${g.road} in ${g.town}, which carries ${pct(g.share)} of its risk; ${b.name} avoids it.`);
+    }
+    if (cond.weather === 'precip' && a._rainLift > b._rainLift + 0.05) {
+      out.push(`Rain hits it harder: its risk goes up about ${pct(a._rainLift)}, vs ${pct(b._rainLift)} on ${b.name}.`);
+    }
+    if (isNight(cond) && (a._facts.alcohol || 0) > (b._facts.alcohol || 0)) {
+      out.push(`More drunk-driving crashes in the past: ${a._facts.alcohol} vs ${b._facts.alcohol || 0} on ${b.name} (2019–2025).`);
+    }
+    if (cond.light !== 'day' && a._facts.crashes && b._facts.crashes
+        && a._facts.dark / a._facts.crashes > b._facts.dark / b._facts.crashes + 0.05) {
+      out.push(`More of its past crashes happened in the dark: ${pct(a._facts.dark / a._facts.crashes)} vs ${pct(b._facts.dark / b._facts.crashes)}.`);
+    }
+    if (out.length < 2 && perMile(a) > perMile(b) * 1.2) {
+      out.push(`More past crashes per mile: ${perMile(a).toFixed(0)} vs ${perMile(b).toFixed(0)} on ${b.name} (2019–2025).`);
+    }
+    return out.slice(0, 3);
+  }
+
+  // Why `b` is safer than `a` (shown on the safer route's card and in the summary)
+  function whySafer(b, a, cond) {
+    const out = [];
+    const g = biggestGap(a, b);
+    if (g) {
+      out.push(g.onOther
+        ? `Less of the trip on ${g.road} in ${g.town}, which carries ${pct(g.share)} of ${a.name}'s risk.`
+        : `It avoids ${g.road} in ${g.town}, which carries ${pct(g.share)} of ${a.name}'s risk.`);
+    }
+    if (cond.weather === 'precip' && a._rainLift > b._rainLift + 0.05) {
+      out.push(`Rain hurts it less: its risk goes up about ${pct(b._rainLift)}, vs ${pct(a._rainLift)} on ${a.name}.`);
+    }
+    if (isNight(cond) && (a._facts.alcohol || 0) > (b._facts.alcohol || 0)) {
+      out.push(`Fewer drunk-driving crashes in the past: ${b._facts.alcohol || 0} vs ${a._facts.alcohol} on ${a.name} (2019–2025).`);
+    }
+    if (out.length < 2 && perMile(a) > perMile(b) * 1.2) {
+      out.push(`Fewer past crashes per mile: ${perMile(b).toFixed(0)} vs ${perMile(a).toFixed(0)} on ${a.name} (2019–2025).`);
+    }
+    return out.slice(0, 3);
+  }
+
+  const SIMILAR = 0.05;   // routes within 5% of the lowest risk count as "about as safe"
+
+  // options: [{ id, name?, source, path, parts?, totalM?, minutes?, meters?, description? }]
+  // Keeps the order they come in (Google's order). Adds to each one: its risk and label, and a verdict
+  // compared with the other options ("safer" / "similar" / "riskier" / "unscored") with the reasons why.
   function evaluate(options, cond) {
     const { key, note } = resolveKey(cond);
-    const scored = options.map((o) => {
+    const flipped = resolveKey({ ...cond, weather: cond.weather === 'precip' ? 'dry' : 'precip' }).key;
+    const scored = options.map((o, i) => {
       const m = o.parts ? { parts: o.parts, totalM: o.totalM } : matchPath(o.path);
       const { total, per } = riskOf(m.parts, key);
       const matchedKm = m.parts.reduce((a, p) => a + p.meters, 0) / 1000;
-      const totalKm = m.totalM / 1000;
+      const totalKm = (o.meters ?? m.totalM) / 1000;   // Google's own distance when it gives one
       const coverage = totalKm ? Math.min(1, matchedKm / totalKm) : 0;
       const riskPerKm = matchedKm ? total / matchedKm : null;
       const covered = coverage >= MIN_COVERAGE && riskPerKm !== null;
       const roads = mainRoads(m.parts);
+      const other = riskOf(m.parts, flipped).total;
       return {
-        id: o.id, source: o.source, description: o.description || '', minutes: o.minutes ?? null,
-        name: `${o.name || o.id}${roads.length ? ` via ${roads.join(', ')}` : ''}`,
+        id: o.id, source: o.source, minutes: o.minutes ?? null, order: i + 1,
+        name: `Route ${i + 1}`,
+        via: o.description || (roads.length ? `via ${roads.join(', ')}` : ''),
         roads, km: totalKm, coverage, riskPerKm, covered,
         tripRisk: covered ? riskPerKm * totalKm : null,   // unknown road counted at the route's own per-km risk
-        label: covered ? label(riskPerKm) : 'Not covered',
-        reasons: covered ? reasons(m.parts, cond, key, total, per) : ['Most of this route is outside the study roads, so it is not scored.'],
+        label: covered ? label(riskPerKm) : 'Not enough data',
+        details: covered ? reasons(m.parts, cond, key, total, per) : [],
         path: o.path,
+        pieces: pieces(m.parts, key),
+        _st: stretches(per), _total: total, _facts: factsOf(m.parts),
+        _rainLift: total > 0 ? (cond.weather === 'precip' ? total / other - 1 : other / total - 1) : 0,
       };
     });
+
     const ok = scored.filter((s) => s.covered);
-    const best = ok.length ? Math.min(...ok.map((s) => s.tripRisk)) : null;
+    const best = ok.length ? ok.reduce((a, b) => (b.tripRisk < a.tripRisk ? b : a)) : null;
+    const similar = ok.filter((s) => s.tripRisk <= best.tripRisk * (1 + SIMILAR));
+    const riskier = ok.filter((s) => !similar.includes(s));
+    const oneSafer = similar.length === 1 && riskier.length > 0;
+    const others = (s) => ok.filter((x) => x !== s);
+    const names = (list) => list.map((x) => x.name).join(list.length === 2 ? ' and ' : ', ');
+
     for (const s of scored) {
-      s.safest = s.covered && s.tripRisk === best && ok.length > 1;
-      s.vsSafest = s.covered && best ? s.tripRisk / best - 1 : null;
+      s.vsSafest = s.covered && best ? s.tripRisk / best.tripRisk - 1 : null;
+      s.minutesVsSafest = s.minutes != null && best?.minutes != null && s !== best ? s.minutes - best.minutes : null;
+      if (!s.covered) {
+        s.verdict = 'unscored';
+        s.verdictText = `Not scored: only ${pct(s.coverage)} of this route is on roads in our crash data (the pilot area).`;
+        s.because = [];
+      } else if (ok.length === 1) {
+        s.verdict = 'only';
+        s.verdictText = 'The only route we can score, so there is nothing to compare it with.';
+        s.because = [];
+      } else if (s === best && oneSafer) {
+        const gaps = riskier.map((x) => x.tripRisk / s.tripRisk - 1);
+        const lo = Math.min(...gaps.map((g) => 1 - 1 / (1 + g)));
+        const hi = Math.max(...gaps.map((g) => 1 - 1 / (1 + g)));
+        s.verdict = 'safer';
+        s.verdictText = riskier.length === 1
+          ? `${pct(lo)} less crash risk than ${riskier[0].name}.`
+          : `Lowest crash risk: ${pct(lo)}–${pct(hi)} less than ${names(riskier)}.`;
+        // explain against the riskier route that comes first in Google's order
+        s.because = whySafer(s, riskier[0], cond);
+      } else if (similar.includes(s)) {
+        s.verdict = 'similar';
+        s.verdictText = riskier.length
+          ? `About as safe as ${names(similar.filter((x) => x !== s))} (within 5%) and safer than ${names(riskier)}.`
+          : `About the same crash risk as ${names(others(s))} (within 5%).`;
+        s.because = riskier.length ? whySafer(s, riskier[0], cond) : [];
+      } else {
+        s.verdict = 'riskier';
+        const d = s.minutes != null && best.minutes != null ? s.minutes - best.minutes : null;
+        const time = d == null ? '' : d < 0 ? `, but this route is ${-d} min faster` : d > 0 ? ` and is ${d} min faster` : ', same travel time';
+        s.verdictText = `${best.name} has ${pct(1 - best.tripRisk / s.tripRisk)} less crash risk than this route${time}.`;
+        s.because = whyRiskier(s, best, cond);
+      }
     }
-    scored.sort((a, b) => (a.covered === b.covered ? (a.tripRisk ?? 0) - (b.tripRisk ?? 0) : a.covered ? -1 : 1));
-    return { conditionKey: key, conditionNote: note, options: scored };
+
+    let headline;
+    let why = [];
+    if (!ok.length) {
+      headline = 'These routes are mostly outside the roads in our crash data (the pilot area around Monmouth University), so they are not scored.';
+    } else if (ok.length === 1) {
+      headline = `Only ${ok[0].name} is on roads in our crash data, so there is nothing to compare it with.`;
+    } else if (!riskier.length) {
+      headline = 'All routes have about the same crash risk (within 5%). Pick the one you like.';
+    } else if (oneSafer) {
+      const d = best.minutes != null && riskier[0].minutes != null ? best.minutes - riskier[0].minutes : null;
+      const time = d == null ? '' : d === 0 ? ', same travel time' : d < 0 ? `, and it is ${-d} min faster` : ` for ${d} more min`;
+      headline = `${best.name}${best.via ? ` (${best.via})` : ''} is the safer choice: ${pct(1 - best.tripRisk / riskier[0].tripRisk)} less crash risk than ${riskier[0].name}${time}.`;
+      why = whySafer(best, riskier[0], cond);
+    } else {
+      headline = `${names(similar)} are about equally safe; ${names(riskier)} ${riskier.length === 1 ? 'is' : 'are'} riskier.`;
+    }
+    const unscored = scored.filter((s) => !s.covered);
+    if (ok.length && unscored.length) why.push(`${names(unscored)} ${unscored.length === 1 ? 'is' : 'are'} mostly outside our crash data, so not scored.`);
+
+    for (const s of scored) for (const k of Object.keys(s)) if (k.startsWith('_')) delete s[k];
+    return { conditionKey: key, conditionNote: note, hasTimes: scored.every((s) => s.minutes != null), summary: { headline, why }, options: scored };
   }
 
   return { evaluate, pilotRoutes, matchPath, resolveKey, riskOf, label };

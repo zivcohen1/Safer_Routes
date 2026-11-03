@@ -1,35 +1,27 @@
 'use client';
 
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import meta from '../data/meta.json';
-import RouteMap, { COLORS } from '../components/RouteMap';
+import RouteMap, { LABEL_COLORS, LEVEL_COLORS, VERDICTS } from '../components/RouteMap';
 
-function tripsFromMeta() {
-  const seen = new Map();
-  for (const r of Object.values(meta.pilot_routes)) {
-    const k = `${r.from}>${r.to}`;
-    if (!seen.has(k)) seen.set(k, { from: r.from, to: r.to, label: `${meta.places[r.from].name} → ${meta.places[r.to].name}` });
-  }
-  return [...seen.values()];
-}
-
-const pct = (x) => `${Math.round(Math.abs(x) * 100)}%`;
+const PLACES = Object.values(meta.places).map((p) => p.name);
+const miles = (km) => `${(km * 0.621371).toFixed(1)} mi`;
 
 export default function Home() {
-  const trips = useMemo(tripsFromMeta, []);
-  const [trip, setTrip] = useState(trips.find((t) => t.to === 'JOHNNY_MACS') ? `CAMPUS>JOHNNY_MACS` : `${trips[0].from}>${trips[0].to}`);
+  const [from, setFrom] = useState('Monmouth University');
+  const [to, setTo] = useState("Johnny Mac's");
   const [leaveNow, setLeaveNow] = useState(true);
   const [departure, setDeparture] = useState('');
   const [weather, setWeather] = useState('forecast');
   const [result, setResult] = useState(null);
+  const [selected, setSelected] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const plan = useCallback(async (e) => {
+  const search = useCallback(async (e) => {
     e?.preventDefault();
     setBusy(true);
     setError('');
-    const [from, to] = trip.split('>');
     try {
       const r = await fetch('/api/plan', {
         method: 'POST',
@@ -39,34 +31,39 @@ export default function Home() {
       const data = await r.json();
       if (!r.ok) throw new Error(data.error || 'Something went wrong.');
       setResult(data);
+      setSelected(data.options[0]?.id ?? null);   // like Google Maps: its first route starts selected
     } catch (err) {
       setError(err.message);
       setResult(null);
     } finally {
       setBusy(false);
     }
-  }, [trip, leaveNow, departure, weather]);
+  }, [from, to, leaveNow, departure, weather]);
 
   return (
     <main>
       <header>
         <h1>Safer Routes</h1>
-        <p className="sub">Which Google Maps route is safer right now? Pilot: Monmouth University to and from Johnny Mac&apos;s, The Bluffs and Target.</p>
+        <p className="sub">Google Maps&apos; routes in Google&apos;s order. We add which one is safer and why, and you pick.</p>
       </header>
 
-      <form className="panel" onSubmit={plan}>
-        <label>
-          Trip
-          <select value={trip} onChange={(e) => setTrip(e.target.value)}>
-            {trips.map((t) => <option key={`${t.from}>${t.to}`} value={`${t.from}>${t.to}`}>{t.label}</option>)}
-          </select>
+      <form className="search" onSubmit={search}>
+        <datalist id="places">{PLACES.map((p) => <option key={p} value={p} />)}</datalist>
+        <label className="grow">
+          From
+          <input list="places" value={from} onChange={(e) => setFrom(e.target.value)} placeholder="Starting point or address" required />
+        </label>
+        <button type="button" className="swap" title="Swap" onClick={() => { setFrom(to); setTo(from); }}>⇄</button>
+        <label className="grow">
+          To
+          <input list="places" value={to} onChange={(e) => setTo(e.target.value)} placeholder="Destination or address" required />
         </label>
         <label>
-          Departure
+          Leave
           <div className="row">
             <select value={leaveNow ? 'now' : 'later'} onChange={(e) => setLeaveNow(e.target.value === 'now')}>
-              <option value="now">Leave now</option>
-              <option value="later">Pick a time</option>
+              <option value="now">Now</option>
+              <option value="later">At…</option>
             </select>
             {!leaveNow && <input type="datetime-local" value={departure} onChange={(e) => setDeparture(e.target.value)} required />}
           </div>
@@ -74,63 +71,93 @@ export default function Home() {
         <label>
           Weather
           <select value={weather} onChange={(e) => setWeather(e.target.value)}>
-            <option value="forecast">Use the forecast</option>
+            <option value="forecast">Forecast</option>
             <option value="dry">Dry</option>
             <option value="precip">Rain or snow</option>
           </select>
         </label>
-        <button type="submit" disabled={busy}>{busy ? 'Checking…' : 'Compare routes'}</button>
+        <button type="submit" className="go" disabled={busy}>{busy ? 'Checking…' : 'Find routes'}</button>
       </form>
 
       {error && <p className="error">{error}</p>}
 
       {result && (
-        <section>
-          <div className="conditions">
-            <strong>{result.conditions.local}</strong>
-            {result.conditions.text.map((t) => <span key={t} className="chip">{t}</span>)}
-          </div>
-          <p className="note">{result.conditions.weatherNote}</p>
-          <p className="note">
-            {result.mode === 'google' ? 'Route options: live from Google Maps.' : 'Route options: the 16 study routes.'}
-            {result.notes.map((n) => ` ${n}`)}
-          </p>
-
-          <RouteMap options={result.options} places={result.places} />
-
-          <div className="cards">
-            {result.options.map((o) => (
-              <article key={o.id} className={`card${o.safest ? ' best' : ''}`} style={{ borderTopColor: COLORS[o.label] }}>
-                <div className="card-head">
-                  <span className="badge" style={{ background: COLORS[o.label] }}>{o.label}</span>
-                  {o.safest && <span className="safest">Safest option</span>}
-                </div>
-                <h3>{o.name}</h3>
-                <p className="facts">
-                  {o.description && <>{o.description} · </>}
-                  {o.minutes != null && <>{o.minutes} min · </>}
-                  {(o.km * 0.621371).toFixed(1)} mi
-                  {o.covered && <> · risk {o.riskPerKm.toFixed(2)} per km</>}
-                  {o.covered && !o.safest && o.vsSafest > 0.005 && <> · <b>{pct(o.vsSafest)} more risk</b> than the safest</>}
-                </p>
-                {o.coverage < 0.98 && o.covered && <p className="note">{pct(o.coverage)} of this route is on studied roads.</p>}
-                <ul>{o.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
-              </article>
-            ))}
+        <>
+          <div className="summary">
+            <p className="headline">{result.summary.headline}</p>
+            {result.summary.why.length > 0 && <ul>{result.summary.why.map((w) => <li key={w}>{w}</li>)}</ul>}
+            <div className="conditions">
+              <span className="when">{result.conditions.local}</span>
+              {result.conditions.text.map((t) => <span key={t} className="chip">{t}</span>)}
+            </div>
+            <p className="note">{result.conditions.weatherNote}{result.notes.length ? ` · ${result.notes.join(' ')}` : ''}</p>
           </div>
 
-          <p className="legend">
-            Labels use risk per km: Safe up to {result.cutoffs.safe_up_to.toFixed(2)}, Caution up to {result.cutoffs.caution_up_to.toFixed(2)},
-            Dangerous above (expected severity-weighted crashes per million vehicle-km). The safest option has the lowest risk for the whole trip.
+          <div className="layout">
+            <div className="list">
+              {result.options.map((o) => {
+                const open = o.id === selected;
+                const v = VERDICTS[o.verdict];
+                return (
+                  <button type="button" key={o.id} className={`route${open ? ' open' : ''}`} onClick={() => setSelected(o.id)}>
+                    <div className="route-top">
+                      <span className="time">{o.minutes != null ? `${o.minutes} min` : miles(o.km)}</span>
+                      <span className="verdict" style={{ background: v.bg, color: v.fg }}>{v.text}</span>
+                    </div>
+                    <div className="route-name">{o.name}{o.via ? ` · ${o.via}` : ''}</div>
+                    <div className="route-meta">
+                      {o.minutes != null ? `${miles(o.km)}` : ''}
+                      {o.order === 1 && result.mode === 'google' ? `${o.minutes != null ? ' · ' : ''}Google's first choice` : ''}
+                    </div>
+                    <p className="verdict-text">{o.verdictText}</p>
+                    {o.because.length > 0 && (
+                      <ul className="because">{o.because.map((b) => <li key={b}>{b}</li>)}</ul>
+                    )}
+                    {o.covered && (
+                      <div className="level">
+                        Risk level for these conditions:
+                        <span className="label" style={{ background: LABEL_COLORS[o.label] }}>{o.label}</span>
+                      </div>
+                    )}
+                    {open && o.details.length > 0 && (
+                      <>
+                        <p className="details-title">About this route</p>
+                        <ul className="reasons">{o.details.map((r) => <li key={r}>{r}</li>)}</ul>
+                      </>
+                    )}
+                    {!open && o.details.length > 0 && <span className="more">Tap for more about this route</span>}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="mapcol">
+              <RouteMap options={result.options} selectedId={selected} places={result.places} onSelect={setSelected} />
+              <div className="legend">
+                <span>Selected route:</span>
+                <span><i style={{ background: LEVEL_COLORS.low }} />Lower risk</span>
+                <span><i style={{ background: LEVEL_COLORS.medium }} />Medium</span>
+                <span><i style={{ background: LEVEL_COLORS.high }} />Higher risk</span>
+                <span><i style={{ background: '#1a73e8' }} />Not in our crash data</span>
+                <span><i style={{ background: '#8ab4f8' }} />Other routes (tap to select)</span>
+              </div>
+            </div>
+          </div>
+
+          <p className="fine">
+            &quot;Safer&quot; compares the routes on this list: the one with the lowest expected crash risk for the whole trip, at least 5% below
+            the others. The risk level uses crash risk per km: Safe up to {result.cutoffs.safe_up_to.toFixed(2)}, Caution up to{' '}
+            {result.cutoffs.caution_up_to.toFixed(2)}, Dangerous above (expected severity-weighted crashes per million vehicle-km), so at night
+            in the rain even the safer route can be &quot;Dangerous&quot;.
           </p>
-        </section>
+        </>
       )}
 
       <footer>
         <p>
           How it works: a {meta.model.name.toLowerCase()} trained on NJDOT crashes ({meta.model.train_years}), weighted by severity and divided by
-          traffic, predicts each road segment&apos;s risk for the light, weather, time of day and day type. Tested on unseen {meta.model.test_year}, it made {Math.round(meta.model.improvement_vs_baseline * 100)}% less
-          error than a simple baseline. Guidance based on past crashes, not a guarantee.
+          traffic, predicts each road segment&apos;s crash risk for the light, weather, time of day and day type. Tested on unseen {meta.model.test_year},
+          it made {Math.round(meta.model.improvement_vs_baseline * 100)}% less error than a simple baseline. Crash data covers the pilot area around
+          Monmouth University. Guidance based on past crashes, not a guarantee.
         </p>
       </footer>
     </main>
