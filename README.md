@@ -9,6 +9,8 @@ and Target (Eatontown): 6 trips, 16 route options, 196 shared road segments.
 
 Machine learning class project, Ziv Cohen, Monmouth University.
 
+**Full explanation of the data, the model and the app: [docs/GUIDE.md](docs/GUIDE.md).**
+
 ## Results
 
 | | |
@@ -37,7 +39,8 @@ check_fit.py            7. training vs test check, models combined, 2019 in trai
 export_for_app.py       8. score every segment in every condition for the app -> web/data/*.json
 traffic_counts.csv      NJDOT TCDS traffic counts (AADT) used for exposure
 weather_hourly.csv      Open-Meteo hourly rain and snow, 2019–2025
-web/                    the Next.js app (deploys to Vercel)
+web/                    the Next.js app (deploys to Vercel): landing page at /, trip planner at /plan
+docs/GUIDE.md           the complete project guide
 ```
 
 Raw crash downloads, the OpenStreetMap road file and the course documents are not in the repository (see `.gitignore`).

@@ -37,7 +37,7 @@ button { cursor: pointer; }
 .map-empty { display: flex; align-items: center; justify-content: center; color: var(--quiet); font-size: 15px; }
 
 /* ---------- brand ---------- */
-.brand { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; color: inherit; text-decoration: none; width: fit-content; }
 .logo { width: 34px; height: 34px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; }
 .brand h1 { margin: 0; font-size: 18px; font-weight: 500; letter-spacing: .1px; }
 .brand p { margin: 0; color: var(--soft); font-size: 12.5px; }
