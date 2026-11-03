@@ -77,7 +77,7 @@ const g = scorer.evaluate(fake, conditionsAt(nyLocalToDate('2026-11-07T23:30'), 
 console.log(`5. Google-style Target -> Monmouth, Sat 11:30 pm, dry:`);
 show(g);
 ok(g.options.map((o) => o.id).join() === 'G1,G2,G3' && g.options.map((o) => o.minutes).join() === times.join(), 'Google order kept');
-ok(g.options.map((o) => o.name).join() === 'Route 1,Route 2,Route 3', 'named in Google order');
+ok(new Set(g.options.map((o) => o.name)).size === 3 && g.options[0].name === 'the test T4C route', 'named after Google\'s via road');
 ok(g.options.every((o) => o.covered && o.pieces.length > 0), 'Google-style options matched to segments');
 const leaked = Object.keys(g.options[0]).filter((k) => k.startsWith('_'));
 ok(!leaked.length, `internal fields left in output: ${leaked}`);

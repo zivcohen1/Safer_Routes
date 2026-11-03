@@ -62,6 +62,8 @@ export function timeOfDay(hour) {
   return 'evening';
 }
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
 export function conditionsAt(date, weather) {
   const p = nyParts(date);
   const tripMiddle = new Date(date.getTime() + 8 * 60 * 1000);   // light about halfway through a short trip
@@ -70,7 +72,7 @@ export function conditionsAt(date, weather) {
     weather: weather === 'precip' ? 'precip' : 'dry',
     tod: timeOfDay(p.hour),
     daytype: p.weekday === 'Sat' || p.weekday === 'Sun' ? 'weekend' : 'weekday',
-    local: `${p.weekday} ${String(p.month).padStart(2, '0')}/${String(p.day).padStart(2, '0')} ${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`,
+    local: `${p.weekday}, ${MONTHS[p.month - 1]} ${p.day}, ${(p.hour % 12) || 12}:${String(p.minute).padStart(2, '0')} ${p.hour < 12 ? 'AM' : 'PM'}`,
   };
 }
 

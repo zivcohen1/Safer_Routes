@@ -259,9 +259,9 @@ export function makeScorer({ segments, risk, facts, meta }) {
       const roads = mainRoads(m.parts);
       const other = riskOf(m.parts, flipped).total;
       return {
-        id: o.id, source: o.source, minutes: o.minutes ?? null, order: i + 1,
-        name: `Route ${i + 1}`,
-        via: o.description || (roads.length ? `via ${roads.join(', ')}` : ''),
+        id: o.id, source: o.source, minutes: o.minutes ?? null, traffic: o.traffic ?? null, order: i + 1,
+        name: `Route ${i + 1}`,   // replaced below by "the <road> route" when that is unique
+        via: o.description || (roads.length ? `via ${roads[0]}` : ''),
         roads, km: totalKm, coverage, riskPerKm, covered,
         tripRisk: covered ? riskPerKm * totalKm : null,   // unknown road counted at the route's own per-km risk
         label: covered ? label(riskPerKm) : 'Not enough data',
@@ -272,6 +272,13 @@ export function makeScorer({ segments, risk, facts, meta }) {
         _rainLift: total > 0 ? (cond.weather === 'precip' ? total / other - 1 : other / total - 1) : 0,
       };
     });
+
+    // Names people recognize: "the Norwood Ave route" (Google's "via ..." road), else "Route 2"
+    const short = scored.map((s) => s.via.replace(/^via /, '').trim());
+    scored.forEach((s, i) => {
+      if (short[i] && short.filter((x) => x === short[i]).length === 1) s.name = `the ${short[i]} route`;
+    });
+    const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 
     const ok = scored.filter((s) => s.covered);
     const best = ok.length ? ok.reduce((a, b) => (b.tripRisk < a.tripRisk ? b : a)) : null;
@@ -311,8 +318,8 @@ export function makeScorer({ segments, risk, facts, meta }) {
       } else {
         s.verdict = 'riskier';
         const d = s.minutes != null && best.minutes != null ? s.minutes - best.minutes : null;
-        const time = d == null ? '' : d < 0 ? `, but this route is ${-d} min faster` : d > 0 ? ` and is ${d} min faster` : ', same travel time';
-        s.verdictText = `${best.name} has ${pct(1 - best.tripRisk / s.tripRisk)} less crash risk than this route${time}.`;
+        const time = d == null ? '' : d < 0 ? `, but this one is ${-d} min faster` : d > 0 ? ` and is ${d} min faster` : ', same travel time';
+        s.verdictText = `${cap(best.name)} has ${pct(1 - best.tripRisk / s.tripRisk)} less crash risk than this one${time}.`;
         s.because = whyRiskier(s, best, cond);
       }
     }
@@ -328,13 +335,13 @@ export function makeScorer({ segments, risk, facts, meta }) {
     } else if (oneSafer) {
       const d = best.minutes != null && riskier[0].minutes != null ? best.minutes - riskier[0].minutes : null;
       const time = d == null ? '' : d === 0 ? ', same travel time' : d < 0 ? `, and it is ${-d} min faster` : ` for ${d} more min`;
-      headline = `${best.name}${best.via ? ` (${best.via})` : ''} is the safer choice: ${pct(1 - best.tripRisk / riskier[0].tripRisk)} less crash risk than ${riskier[0].name}${time}.`;
+      headline = `${cap(best.name)} is the safer choice: ${pct(1 - best.tripRisk / riskier[0].tripRisk)} less crash risk than ${riskier[0].name}${time}.`;
       why = whySafer(best, riskier[0], cond);
     } else {
-      headline = `${names(similar)} are about equally safe; ${names(riskier)} ${riskier.length === 1 ? 'is' : 'are'} riskier.`;
+      headline = `${cap(names(similar))} are about equally safe; ${names(riskier)} ${riskier.length === 1 ? 'is' : 'are'} riskier.`;
     }
     const unscored = scored.filter((s) => !s.covered);
-    if (ok.length && unscored.length) why.push(`${names(unscored)} ${unscored.length === 1 ? 'is' : 'are'} mostly outside our crash data, so not scored.`);
+    if (ok.length && unscored.length) why.push(`${cap(names(unscored))} ${unscored.length === 1 ? 'is' : 'are'} mostly outside our crash data, so not scored.`);
 
     for (const s of scored) for (const k of Object.keys(s)) if (k.startsWith('_')) delete s[k];
     return { conditionKey: key, conditionNote: note, hasTimes: scored.every((s) => s.minutes != null), summary: { headline, why }, options: scored };

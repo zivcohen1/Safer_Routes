@@ -69,10 +69,13 @@ Steps 1–4 need the raw NJDOT crash files and the OpenStreetMap download; their
    the difference, how much rain raises each route's risk, past drunk-driving crashes at night, crashes per mile.
    Each route also shows its risk level for the conditions (Safe / Caution / Dangerous by risk per km).
    The user picks the route.
-6. The map is satellite with road names by default (Google Maps with the browser key; otherwise free Esri imagery,
-   with an OpenStreetMap street view on the toggle). Each route has a callout (time + Safer / Riskier); tap one to
-   select it. The selected route is colored by risk: green lower, orange medium, red higher, blue where we have no
-   crash data.
+6. The page is laid out like Google Maps directions: a side panel with From / To, "Leave now" and weather, the
+   conditions (light, weather, time, day), a safety summary and the route list; the map fills the rest of the screen.
+   The map is satellite with road names by default (Google Maps with the browser key; otherwise free Esri imagery),
+   with a Map / Satellite button. If Google's map pictures don't load within 9 seconds, the free map takes over.
+   Each route has a time bubble (time + Safer / Riskier); tap a bubble, a line or a row to select a route. The
+   selected route is colored by risk: green lower, orange medium, red higher, blue where we have no crash data.
+   On phones the map sits between the search and the route list.
 
 Crash data covers the 196 road segments of the pilot area around Monmouth University. A route mostly outside it shows
 "No crash data" instead of a verdict. Without a Google key the app still works for the pilot trips (study routes).

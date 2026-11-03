@@ -5,7 +5,7 @@ import { decodePolyline } from './geo.js';
 
 const URL = 'https://routes.googleapis.com/directions/v2:computeRoutes';
 const FIELDS = [
-  'routes.distanceMeters', 'routes.duration', 'routes.polyline.encodedPolyline', 'routes.description',
+  'routes.distanceMeters', 'routes.duration', 'routes.staticDuration', 'routes.polyline.encodedPolyline', 'routes.description',
   'routes.routeLabels', 'routes.legs.startLocation', 'routes.legs.endLocation',
 ].join(',');
 
@@ -42,6 +42,10 @@ export async function googleRoutes(origin, destination, departure, key) {
     source: 'Google Maps',
     description: route.description ? `via ${route.description}` : '',
     minutes: route.duration ? Math.round(parseInt(route.duration, 10) / 60) : null,
+    // traffic: how much longer than with empty roads (Google colors the time green / orange / red by this)
+    traffic: route.duration && route.staticDuration
+      ? (() => { const r = parseInt(route.duration, 10) / Math.max(1, parseInt(route.staticDuration, 10)); return r > 1.4 ? 'heavy' : r > 1.15 ? 'moderate' : 'light'; })()
+      : null,
     meters: route.distanceMeters ?? null,
     path: decodePolyline(route.polyline?.encodedPolyline || ''),
     start: point(route.legs?.[0]?.startLocation),
