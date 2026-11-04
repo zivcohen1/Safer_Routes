@@ -5,8 +5,10 @@ import Link from 'next/link';
 import s from './landing.module.css';
 import Reveal from '../components/landing/Reveal';
 import TripDemo from '../components/landing/TripDemo';
+import HomeSearch from '../components/landing/HomeSearch';
+import HowItWorks, { NextArrow } from '../components/landing/HowItWorks';
 import {
-  BUSY, CONDITION_RATES, MODEL, MODEL_RESULTS, RANKING, STATS, networkDrawing, tripExample,
+  BUSY, CONDITION_RATES, MODEL, MODEL_RESULTS, PLACE_NAMES, RANKING, STATS, networkDrawing, tripExample,
 } from '../lib/landing';
 
 export const metadata = {
@@ -94,6 +96,11 @@ export default function Landing() {
   const darkVsDay = Math.round((r.light.dark / r.light.day - 1) * 100);
   const q = BUSY.quiet_stats;
   const k = (n) => (Math.round(n / 1000) * 1000).toLocaleString('en-US');
+  const perCar = q.risk_per_km / BUSY.risk_per_km - 1;   // Parker Road vs Route 36, risk per car
+  const perCarWords = Math.abs(perCar) < 0.05 ? 'about the same risk' : perCar > 0 ? 'the lower risk' : 'the higher risk';
+  const perCarText = Math.abs(perCar) < 0.05
+    ? `puts the two within ${Math.max(1, Math.round(Math.abs(perCar) * 100))}% of each other, per car`
+    : perCar > 0 ? `puts Parker Road ${Math.round(perCar * 100)}% higher, per car` : `puts Route 36 ${Math.round((1 / (1 + perCar) - 1) * 100)}% higher, per car`;
 
   return (
     <div className={s.page}>
@@ -109,7 +116,6 @@ export default function Landing() {
             <a href="#how">How it works</a>
             <a href="#findings">Findings</a>
             <a href="#model">The model</a>
-            <a href="#data">Data</a>
           </div>
           <Link href="/plan" className={s.navCta}>Plan a trip</Link>
         </div>
@@ -124,31 +130,33 @@ export default function Landing() {
             Safer Routes takes the routes Google Maps already gives you and checks each one against seven years of New Jersey
             crash records, the weather forecast and the light outside. Then it tells you which one is safer, and why.
           </p>
-          <div className={s.ctas}>
-            <Link href="/plan" className={s.btn}>Plan a trip</Link>
-            <a href="#how" className={s.link}>See how it works <span aria-hidden>›</span></a>
-          </div>
-          <p className={s.where}>Works today on every street in Monmouth County, New Jersey.</p>
+          <HomeSearch places={PLACE_NAMES} />
+          <p className={s.where}>
+            Every street in Monmouth County, New Jersey · {STATS.crashes.toLocaleString('en-US')} crash records · tested on
+            {' '}{MODEL.test_year} crashes it had never seen
+          </p>
         </Reveal>
       </header>
 
+      <HowItWorks ids={['example', 'steps', 'findings', 'model', 'data', 'coverage']}>
       {/* ---------- the live example ---------- */}
       <section className={s.sectionGrey} id="example">
         <Reveal className={s.wrap}>
           <p className={s.kicker}>One trip, three moments</p>
           <h2 className={s.h2}>Same roads. Different answer.</h2>
           <p className={s.sub}>
-            Johnny Mac&apos;s in Asbury Park back to Monmouth University: two routes of about the same length. In the rain at
-            noon, one is safer. Late on a Saturday night, it&apos;s the other one. Pick a moment and see what the model says.
+            Johnny Mac&apos;s in Asbury Park back to Monmouth University: two routes of about the same length. At noon on a
+            weekday they&apos;re about equally safe. On a rainy weekend night, one pulls ahead. Pick a moment and see what the model says.
           </p>
         </Reveal>
         <Reveal className={s.wrapWide} delay={100}>
           <TripDemo data={demo} />
         </Reveal>
+        <NextArrow to="steps" label="How it works" />
       </section>
 
       {/* ---------- how it works ---------- */}
-      <section className={s.section} id="how">
+      <section className={s.section} id="steps">
         <Reveal className={s.wrap}>
           <p className={s.kicker}>How it works</p>
           <h2 className={s.h2}>Four steps. One clear answer.</h2>
@@ -168,6 +176,7 @@ export default function Landing() {
             </Reveal>
           ))}
         </div>
+        <NextArrow to="findings" label="What changes the risk" />
       </section>
 
       {/* ---------- findings ---------- */}
@@ -184,10 +193,10 @@ export default function Landing() {
           <Reveal className={`${s.tile} ${s.tileWide}`}>
             <p className={s.tileKicker}>Weather</p>
             <p className={s.big}>{rainX.toFixed(1)}×</p>
-            <p className={s.tileText}>Rain or snow raises the crash rate per mile driven by about {Math.round((rainX - 1) * 100)}%.</p>
+            <p className={s.tileText}>Wet weather (rain or snow) raises the crash rate per mile driven by about {Math.round((rainX - 1) * 100)}%.</p>
             <Bars unit="crashes per million vehicle-km" max={2.2} rows={[
               { label: 'Dry', value: r.weather.dry },
-              { label: 'Rain or snow', value: r.weather.precip, hi: true },
+              { label: 'Wet', value: r.weather.precip, hi: true },
             ]} />
           </Reveal>
           <Reveal className={s.tile} delay={80}>
@@ -224,11 +233,11 @@ export default function Landing() {
           <Reveal className={`${s.tile} ${s.tileDark}`} delay={200}>
             <div>
               <p className={s.tileKicker}>Busy isn&apos;t dangerous</p>
-              <h3 className={s.tileTitle}>Route 36 has {Math.round(BUSY.crashes_per_km / q.crashes_per_km)} times the crashes per km of Parker Road. Per car, it&apos;s the lower risk.</h3>
+              <h3 className={s.tileTitle}>Route 36 has {Math.round(BUSY.crashes_per_km / q.crashes_per_km)} times the crashes per km of Parker Road. Per car, it&apos;s {perCarWords}.</h3>
               <p className={s.tileText}>
                 {BUSY.road} had {BUSY.crashes_per_km} crashes per km, 2019–2024, against {q.crashes_per_km} on Parker Road. But it carries
                 about {k(BUSY.aadt)} cars a day in each direction; Parker Road about {k(q.aadt)}. Divide by the driving and the model
-                puts Parker Road {Math.round((q.risk_per_km / BUSY.risk_per_km - 1) * 100)}% higher, per car.
+                {perCarText}.
                 Counting crashes alone mostly measures traffic.
               </p>
             </div>
@@ -243,13 +252,14 @@ export default function Landing() {
             </div>
           </Reveal>
         </div>
+        <NextArrow to="model" label="The model" />
       </section>
 
       {/* ---------- the model ---------- */}
       <section className={s.section} id="model">
         <Reveal className={s.wrap}>
           <p className={s.kicker}>The model</p>
-          <h2 className={s.h2}>Five models. One honest test.</h2>
+          <h2 className={s.h2}>{['Four', 'Five', 'Six', 'Seven'][MODEL_RESULTS.length - 4] || MODEL_RESULTS.length} models. One honest test.</h2>
           <p className={s.sub}>
             We picked the winner with cross-validation by year: train on the earlier years, check on the next one, three times
             (2022, 2023, 2024). Then we retrained it on 2020–2024 and tested it once on 2025, a year it had never seen.
@@ -302,6 +312,7 @@ export default function Landing() {
             </p>
           </Reveal>
         </div>
+        <NextArrow to="data" label="The data" />
       </section>
 
       {/* ---------- data ---------- */}
@@ -331,6 +342,7 @@ export default function Landing() {
           <div><b>{STATS.rows.toLocaleString('en-US')}</b><span>rows to learn from: road segment × condition × year</span></div>
           <div><b>{STATS.conditions}</b><span>conditions: light × weather × time of day × weekday or weekend</span></div>
         </Reveal>
+        <NextArrow to="coverage" label="Where it works" />
       </section>
 
       {/* ---------- coverage ---------- */}
@@ -378,6 +390,8 @@ export default function Landing() {
           </div>
         </Reveal>
       </section>
+
+      </HowItWorks>
 
       <footer className={s.footer}>
         <div className={s.footInner}>

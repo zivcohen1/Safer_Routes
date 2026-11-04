@@ -80,7 +80,7 @@ export const conditionKey = (c) => `${c.light}|${c.weather}|${c.tod}|${c.daytype
 
 export const LABELS = {
   light: { day: 'Daylight', twilight: 'Dusk / dawn', dark: 'Dark' },
-  weather: { dry: 'Dry', precip: 'Rain or snow' },
+  weather: { dry: 'Dry', precip: 'Rain' },   // the API names the forecast's kind (Rain / Snow / Rain and snow)
   tod: { late_night: 'Late night (10 pm–4 am)', morning: 'Morning (4–10 am)', midday: 'Midday (10 am–4 pm)', evening: 'Evening (4–10 pm)' },
   daytype: { weekday: 'Weekday', weekend: 'Weekend' },
 };

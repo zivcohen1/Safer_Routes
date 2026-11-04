@@ -1,15 +1,19 @@
 """Step 5. Traffic (AADT, cars per day) for every segment: NJDOT traffic counts where they exist, an estimate elsewhere.
 
-Reads  data/tcds_stations_raw.txt every Monmouth County station in NJDOT's Traffic Count Data System (TCDS) with a
+Reads  data/crashes_on_segments.csv (NJDOT street codes), data/tcds_stations_raw.txt every Monmouth County station in NJDOT's Traffic Count Data System (TCDS) with a
                                 count: location, road, functional class, lanes, latest AADT and its year (collected
                                 from the TCDS website, see WORKLOG.md)
        data/segments.csv, data/segment_towns.csv
 Writes data/segment_info.csv    segment features for the model: town, AADT, where the AADT came from, lanes, speed
 
 How a segment gets its traffic:
-  1. "count": the nearest station ON THE SAME ROAD within 2 km, as in the pilot. A station's road is the road of the
-     segment it stands on (within 120 m): its route number if it has one (NJ 71), else its name. So a station on the quiet
-     end of Deal Lake Drive does not set the traffic of the NJ 71 part of Deal Lake Drive (a pilot decision, now a rule).
+  1. "count": the stations ON THE SAME ROAD within 2 km. A station's road is the road of the segment it stands on
+     (within 120 m): its route number if it has one (NJ 71), else its name. So a station on the quiet end of Deal Lake
+     Drive does not set the traffic of the NJ 71 part of Deal Lake Drive (a pilot decision, now a rule).
+     NEW: a road without a route number is also known by NJDOT's own street code (the SRI in the crash reports on it),
+     so one street with two names is one road: Ridge Avenue and Wickapecko Drive carry the same code, 13371419.
+     NEW: with two stations on the road within 2 km, the segment gets a distance-weighted mix of the two nearest
+     (inverse distance), instead of only the nearest one, so traffic changes gradually between two counts.
      Ramp stations ("FR I-195 EB to CO 524") count for the ramp they stand on only.
   2. "estimate": no station on the road within 2 km. The segment gets its lanes x the typical AADT per lane of the
      COUNTED segments of the same road type in Monmouth County, so typical values come from the county's own counts.
@@ -34,6 +38,8 @@ DEFAULT_AADT = {"trunk": 25000, "primary": 18000, "primary_link": 8000, "seconda
                 "tertiary": 5000, "tertiary_link": 2500, "unclassified": 2500, "trunk_link": 8000, "motorway_link": 8000}
 RAMP_STATION_M = 60
 HOME_M = 120
+SRI_MIN_CRASHES, SRI_MIN_SHARE = 3, 0.6    # a road's NJDOT street code: the code of most crashes on it (3+ crashes)
+NEAR_M = 50                                # distances below this count as 50 m in the distance-weighted mix
 TO_M = Transformer.from_crs(4326, 32618, always_xy=True)
 
 spec = importlib.util.spec_from_file_location("attach", HERE / "04_attach_crashes.py")
@@ -97,6 +103,19 @@ def main():
     #    The home segment says which road the count belongs to: its route number if it has one (NJ 71), else its name.
     #    (A station on the quiet beach end of Deal Lake Drive must not set the traffic of the NJ 71 part of it.)
     identity = [(r or n).strip().lower() for n, r in zip(seg["road_name"], seg["ref"])]
+    # NJDOT's street code for roads without a route number: the code (SRI) of most crashes attached to the road by
+    # its own street name. Only municipal and county codes (not state routes, which have route numbers anyway).
+    c = pd.read_csv(DATA / "crashes_on_segments.csv", usecols=["segment_id", "streetsri", "matched_by"], dtype=str)
+    c = c[c["matched_by"].eq("street") & c["streetsri"].notna() & ~c["streetsri"].str.startswith("000000")]
+    c["chain"] = c["segment_id"].str.rsplit("-", n=1).str[0]
+    top = c.groupby("chain")["streetsri"].agg(lambda s: (s.value_counts().index[0], s.value_counts().iloc[0], len(s)))
+    sri_of_chain = {ch: code for ch, (code, n_top, n) in top.items() if n >= SRI_MIN_CRASHES and n_top / n >= SRI_MIN_SHARE}
+    chain_of = seg["segment_id"].str.rsplit("-", n=1).str[0].to_numpy()
+    no_ref = seg["ref"].str.strip().eq("").to_numpy()
+    roads = [{identity[i]} | ({f"sri {sri_of_chain[chain_of[i]]}"} if no_ref[i] and chain_of[i] in sri_of_chain else set())
+             for i in range(len(seg))]
+    roads = [r - {""} for r in roads]
+    print(f"Roads known by NJDOT street code: {len(sri_of_chain):,} (segments {sum(any(x.startswith('sri ') for x in r) for r in roads):,})")
     home = np.full(len(st), -1)
     h_s, h_g = tree.query(st_pts, predicate="dwithin", distance=HOME_M)
     h_d = shapely.distance(st_pts[h_s], np.asarray(geoms, dtype=object)[h_g])
@@ -109,18 +128,32 @@ def main():
         if ok and dd < best_home[si]:
             best_home[si], home[si] = dd, gi
     print(f"Stations placed on their own road segment (within {HOME_M} m): {(home >= 0).sum()} of {len(st)}")
-    st_identity = [identity[h] if h >= 0 else None for h in home]
+    st_roads = [roads[h] if h >= 0 else set() for h in home]
 
-    # 2) every segment takes the nearest station within 2 km whose home road is the same road; a ramp station counts
-    #    only for its own ramp
+    # 2) every segment takes the stations within 2 km whose home road is the same road (same route number, name or
+    #    NJDOT street code); a ramp station counts only for its own ramp. One station: its count. Two or more: a mix
+    #    of the two nearest, weighted by 1 / distance (a segment next to a station gets almost exactly its count).
     s_idx, g_idx = tree.query(st_pts, predicate="dwithin", distance=MAX_STATION_M)
     d = shapely.distance(st_pts[s_idx], np.asarray(geoms, dtype=object)[g_idx])
+    found = {}
     for si, gi, dd in zip(s_idx, g_idx, d):
         if home[si] < 0:
             continue
-        ok = (gi == home[si]) if st_ramp[si] else ((not is_ramp[gi]) and identity[gi] != "" and identity[gi] == st_identity[si])
-        if ok and dd < best_d[gi]:
-            best_d[gi], aadt[gi], source[gi], station[gi] = dd, st["aadt"].iloc[si], "count", st["station_id"].iloc[si]
+        ok = (gi == home[si]) if st_ramp[si] else ((not is_ramp[gi]) and bool(roads[gi] & st_roads[si]))
+        if ok:
+            found.setdefault(gi, []).append((dd, si))
+    mixed = 0
+    for gi, near in found.items():
+        near = sorted(near)[:2]
+        if len(near) == 2 and st_ramp[near[0][1]]:
+            near = near[:1]
+        w = np.array([1 / max(dd, NEAR_M) for dd, _ in near])
+        a = np.array([st["aadt"].iloc[si] for _, si in near])
+        aadt[gi] = float((w * a).sum() / w.sum())
+        best_d[gi], source[gi] = near[0][0], "count"
+        station[gi] = "+".join(st["station_id"].iloc[si] for _, si in near)
+        mixed += len(near) == 2
+    print(f"Segments between two counts on their road (distance-weighted mix): {mixed:,}")
     seg["aadt"], seg["aadt_source"], seg["station_id"] = aadt, source, station
     seg["station_m"] = np.where(np.isfinite(best_d), best_d.round(0), np.nan)
 

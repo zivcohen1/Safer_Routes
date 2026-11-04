@@ -15,6 +15,10 @@ What is new compared with the pilot (train_models.py):
     5% of the rows without one are kept with 20x the weight. In a Poisson model a zero row only says "this much
     driving, no crash", so this keeps the totals the same on average (the standard "zero subsampling" trick).
     All scores are computed on ALL rows of the checking year, never on the sample.
+  * NEW (Nov 4): "XGBoost + empirical Bayes", the Highway Safety Manual way of using a road's own crash history: a model
+    that does NOT see the segment's history predicts what a road like it usually has, then each segment's own crashes
+    are blended in with a weight set by how much driving it had (see EBModel). It competes in the same
+    cross-validation as the others.
   * KNN is left out: it was the worst model in the pilot (it memorized its training data) and it cannot search
     millions of rows in reasonable time.
 Same as the pilot: the target is the severity-weighted crash count, every model except the baseline predicts the
@@ -140,6 +144,64 @@ class RateModel:
         return out
 
 
+PAST = ["history_years", "past_weighted_per_year", "past_alcohol_per_year", "past_dark_lit_share"]
+FULL_ROWS = None   # the whole table, set in main(), so EBModel can sum each segment's history (never pickled)
+
+
+class EBModel:
+    """Empirical Bayes on top of a model that does NOT see the segment's own crash history (traffic engineers call it a
+    safety performance function: what a road of this type, traffic, shape and condition usually has).
+    For each segment, over the years it learns from:  mu = the crashes a road like it would be expected to have,
+    O = the crashes it really had (both severity-weighted). The blend weight w = 1 / (1 + k * mu / c):
+      * little driving (small mu): w near 1, trust what similar roads have; a few crashes on a quiet street can't
+        make it look extreme;
+      * lots of driving (big mu): w small, trust the segment's own history.
+    k (how much real roads differ from the typical one) is estimated from the data; c corrects for severity weights.
+    Prediction = typical rate x (w + (1 - w) x O / mu)."""
+    def __init__(self, est):
+        self.est = est
+
+    def _X(self, rows, F, frame=None):
+        return F.codes(rows, frame)[:, self.keep]
+
+    def _spf(self, rows, F, chunk=600_000, frame=None):
+        out = np.empty(len(rows))
+        for a in range(0, len(rows), chunk):
+            part = rows.iloc[a:a + chunk]
+            fr = None if frame is None else frame.iloc[a:a + chunk]
+            rate = np.nan_to_num(self.est.predict(self._X(part, F, fr)), nan=1e-9, posinf=1e4)
+            out[a:a + chunk] = np.clip(rate, 1e-9, 1e4) * part["exposure"].to_numpy() / 1e6
+        return out
+
+    def fit(self, rows, F):
+        self.keep = [i for i, c in enumerate(CAT + NUM) if c not in PAST]
+        mvk = rows["exposure"].to_numpy() / 1e6
+        self.est.fit(self._X(rows, F), rows["weighted"].to_numpy() / mvk, sample_weight=mvk * rows["w"].to_numpy())
+        # The history is every complete year before the year to predict, 2019 included (as for the "past crashes"
+        # features): O = the segment's weighted crashes in those years (from past_features), mu = its expected crashes
+        # per year from the typical-road model (averaged over the learning years, all rows, not the sample) x those years.
+        years = np.unique(rows["year"])
+        hist = FULL_ROWS[FULL_ROWS["year"].isin(years)]
+        g = pd.DataFrame({"seg": hist["seg"].to_numpy(), "year": hist["year"].to_numpy(), "mu": self._spf(hist, F)})
+        g = g.groupby("seg").agg(mu=("mu", "sum"), n_years=("year", "nunique"))
+        past = F.past.xs(int(years.max()) + 1, level="year").reindex(g.index)
+        h = past["history_years"].fillna(0).to_numpy()
+        o = (past["past_weighted_per_year"].fillna(0) * past["history_years"].fillna(0)).to_numpy()
+        mu = g["mu"].to_numpy() / g["n_years"].to_numpy() * h
+        one = hist[hist["crashes"] == 1]["weighted"]
+        self.c = float((one ** 2).sum() / one.sum())                              # E[w^2] / E[w] of severity weights
+        self.k = float(max(1e-6, ((o - mu) ** 2 - self.c * mu).sum() / (mu ** 2).sum()))
+        w = 1 / (1 + self.k * mu / self.c)
+        self.mult = np.ones(int(FULL_ROWS["seg"].max()) + 1)
+        self.mult[g.index.to_numpy()] = np.where(h > 0, w + (1 - w) * o / np.clip(mu, 1e-9, None), 1.0)
+        self.weight_stats = {"k": round(self.k, 3), "c": round(self.c, 3), "w_median": round(float(np.median(w[h > 0])), 3),
+                             "w_busiest_1pct": round(float(np.quantile(w[h > 0], 0.01)), 3)}
+        return self
+
+    def counts(self, rows, F, chunk=600_000, frame=None):
+        return self._spf(rows, F, chunk, frame) * self.mult[rows["seg"].to_numpy()]
+
+
 class ConditionAverage:
     def fit(self, rows, F):
         g = rows.assign(ww=rows["weighted"] * rows["w"], ee=rows["exposure"] * rows["w"]).groupby("cond")
@@ -165,6 +227,9 @@ def candidates():
         "XGBoost": [({"max_depth": d}, lambda d=d: RateModel(XGBRegressor(
             objective="count:poisson", n_estimators=400, learning_rate=0.05, max_depth=d, subsample=0.8,
             colsample_bytree=0.8, tree_method="hist", n_jobs=2, random_state=SEED), "codes")) for d in [4, 6]],
+        "XGBoost + empirical Bayes": [({"max_depth": d}, lambda d=d: EBModel(XGBRegressor(
+            objective="count:poisson", n_estimators=400, learning_rate=0.05, max_depth=d, subsample=0.8,
+            colsample_bytree=0.8, tree_method="hist", n_jobs=2, random_state=SEED))) for d in [4, 6]],
     }
 
 
@@ -194,7 +259,9 @@ def segment_scores(rows, mu, rng):
 def main():
     t0 = time.time()
     rng = np.random.default_rng(SEED)
+    global FULL_ROWS
     rows, seg, conds, past = load()
+    FULL_ROWS = rows
     F = Features(seg, conds, past)
     print(f"Rows: {len(rows):,} | segments {rows['seg'].nunique():,} | crash rows {(rows['crashes'] > 0).sum():,} "
           f"({(rows['crashes'] > 0).mean():.2%})")
@@ -209,19 +276,24 @@ def main():
     for name, options in candidates().items():
         best = None
         for params, make in options:
-            devs = []
+            devs, ranks = [], []
             for k in range(len(FOLDS)):
                 m = make().fit(samples[k], F)
-                devs.append(mean_poisson_deviance(checks[k]["weighted"], np.clip(m.counts(checks[k], F), 1e-9, None)))
+                mu_k = m.counts(checks[k], F)
+                devs.append(mean_poisson_deviance(checks[k]["weighted"], np.clip(mu_k, 1e-9, None)))
+                sk = segment_scores(checks[k], mu_k, rng)
+                ranks.append(ranking(sk["y"].to_numpy(), sk["mu"].to_numpy(), sk["e"].to_numpy(), np.random.default_rng(SEED)))
             cv = float(np.mean(devs))
             print(f"  {name:30s} {json.dumps(params):40s} CV deviance {cv:.4f} (folds {', '.join(f'{d:.4f}' for d in devs)}) "
                   f"[{time.time() - t0:.0f}s]", flush=True)
             if best is None or cv < best[0]:
-                best = (cv, params, make, devs)
-        cv, params, make, devs = best
+                best = (cv, params, make, devs, float(np.mean(ranks)))
+        cv, params, make, devs, cv_rank = best
         train_sample = sample(train_all, np.random.default_rng(SEED + 9))
         model = make().fit(train_sample, F)
         fitted[name] = model
+        if isinstance(model, EBModel):
+            print(f"     empirical Bayes on 2020-2024: {model.weight_stats} (w = weight on what similar roads have)", flush=True)
         mu = model.counts(test, F)
         seg_t = segment_scores(test, mu, rng)
         k = max(1, round(len(seg_t) * 0.01))
@@ -231,7 +303,7 @@ def main():
         mu_tr = model.counts(last, F)
         seg_tr = segment_scores(last, mu_tr, rng)
         results.append({
-            "model": name, "settings": json.dumps(params), "cv_deviance": cv,
+            "model": name, "settings": json.dumps(params), "cv_deviance": cv, "cv_ranking": cv_rank,
             "cv_fold_deviances": json.dumps([round(d, 4) for d in devs]),
             "test_deviance": mean_poisson_deviance(test["weighted"], np.clip(mu, 1e-9, None)),
             "test_D2": d2(test["weighted"].to_numpy(), mu), "train2024_D2": d2(last["weighted"].to_numpy(), mu_tr),
@@ -245,8 +317,13 @@ def main():
     comp = pd.DataFrame(results).sort_values("cv_deviance")
     base = comp.set_index("model").loc["Condition average (baseline)", "test_deviance"]
     comp["test_vs_baseline"] = 1 - comp["test_deviance"] / base
+    # The choice, from the cross-validation years only: the lowest CV deviance; models within 0.5% of it are a tie
+    # (smaller than the differences between folds), and a tie goes to the better CV ranking of road segments.
+    tied = comp[comp["cv_deviance"] <= comp["cv_deviance"].min() * 1.005]
+    best_name = tied.sort_values("cv_ranking", ascending=False).iloc[0]["model"]
+    print(f"Tied on CV deviance (within 0.5%): {', '.join(f'{m} (CV ranking {r:.3f})' for m, r in zip(tied['model'], tied['cv_ranking']))}")
+    comp = pd.concat([comp[comp["model"] == best_name], comp[comp["model"] != best_name]])
     comp.to_csv(DATA / "model_comparison.csv", index=False)
-    best_name = comp.iloc[0]["model"]
     best = fitted[best_name]
     print(f"\nChosen by cross-validation (never by 2025): {best_name}")
     show = comp.drop(columns=["cv_fold_deviances"]).round(4)

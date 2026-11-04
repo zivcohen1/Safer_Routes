@@ -202,6 +202,8 @@ Run: `python 04_attach_crashes.py` → `data/crashes_on_segments.csv`, `data/seg
 
 ## Step 5. Traffic on every segment: `05_traffic.py`
 
+> Updated on Nov 4: see **Update 1** at the end (new traffic rules, the blending model, weather without a forecast).
+
 Dividing crashes by traffic is what makes a busy road and a quiet road comparable, so every segment needs an AADT
 (average cars per day).
 
@@ -271,6 +273,8 @@ Crashes per million vehicle-km, 2020–2024: dry 1.15, rain or snow **1.82** (1.
 
 ## Step 7. Train, cross-validate, test once: `07_train_models.py`
 
+> Updated on Nov 4: see **Update 1** at the end (new traffic rules, the blending model, weather without a forecast).
+
 **Cross-validation by year (forward chaining).** This is the class's cross-validation, adapted to time. Normal k-fold
 mixes years at random, so a model would learn from 2024 and be checked on 2022: it would be "predicting the past",
 and its score would look better than real use. Here every check is on a later year than the learning:
@@ -329,6 +333,8 @@ past crashes on the segment +32%, segment length +7%, weather +4%, intersections
 signals, curviness and speed limit about +0.5–1% each.
 
 ## Step 8. Export for the app: `08_export_for_app.py`
+
+> Updated on Nov 4: see **Update 1** at the end (new traffic rules, the blending model, weather without a forecast).
 
 For every segment and every condition, the chosen model predicts the **risk per km** = expected severity-weighted
 crashes per million vehicle-km, using the segment's latest data (year 2025, crash history 2019–2024).
@@ -411,3 +417,111 @@ the scripts do not download anything.
 - **2025 reports may still be arriving** at NJDOT (step 1). Re-running in a few months would give a fuller test year.
 - **Outside the county** the app says "No crash data". The same steps work for any NJ county: a new crash download,
   the same OpenStreetMap file, and the county's TCDS stations.
+
+---
+
+## Update 1 (Nov 4): traffic counts linked by NJDOT street code, a blending model tested, weather without a forecast
+
+Testing the app on about 30 real Google trips across the county showed one route scored 27.8 risk per km (3–7 is
+typical). The cause was traffic, not crashes: **Ridge Avenue** (Asbury Park / Neptune) had only one count, **1,000 cars a
+day** (station c18340, 2019), so its crashes per car looked about 20 times the county average.
+
+We decided **not to change or delete a count because it looks wrong**. Instead we used evidence already in the data.
+
+### Step 5, changed: one street, two names
+
+NJDOT's crash reports give each street a code (the SRI). 126 of Ridge Avenue's 185 crashes and 33 of Wickapecko Drive's
+51 carry the **same code, 13371419**, and many reports name the street "RIDGE AVE / WICKAPECKO DR". So NJDOT treats them
+as one street. OpenStreetMap gives the two parts different names and no route number, so before this change
+Wickapecko Drive's count (**6,533 cars a day**, station c18339) never reached Ridge Avenue.
+
+New rules in `05_traffic.py`:
+
+1. **A road without a route number is also known by its NJDOT street code**: the code of most crashes attached to it by
+   its own street name (at least 3 crashes, at least 60% of them). State-route codes are not used, because those roads
+   have route numbers anyway, and the Deal Lake Drive rule from the pilot still holds. Result: 1,521 roads (6,441
+   segments) known by a street code.
+2. **Between two counts on the same road, the traffic changes gradually**: a segment with two stations on its road
+   within 2 km gets an inverse-distance mix of the two nearest counts, instead of only the nearest one. A segment next
+   to a station gets almost exactly its count. Result: 2,418 segments get a mix.
+
+| | Before | After |
+|---|---|---|
+| Ridge Avenue, northern half (toward Wickapecko Drive) | 1,000 | 2,151 to 5,230 cars a day |
+| Ridge Avenue, southern half (around its own station) | 1,000 | 1,000 (its own count, kept) |
+| Segments with a counted AADT | 6,625 | 6,715 (17.8%), 1,316 km |
+
+Kings Highway East in Middletown keeps its count of 279 (station 120035, 2015): it is the only count on that road, and
+nothing in the data says otherwise.
+
+### Step 7, changed: the blending idea, tested
+
+The idea: roads with little traffic have few crashes, so their own crash history is noisy, and they should lean on
+what similar roads have. That is the **empirical Bayes** method from the Highway Safety Manual. It is now a model
+in the comparison, **"XGBoost + empirical Bayes"** (`EBModel` in `07_train_models.py`):
+
+- An XGBoost model that does **not** see the segment's own crash history predicts what a road like it usually has (mu).
+- Its real crashes in the earlier years (O, 2019 included) are blended in: weight on similar roads w = 1 / (1 + k x mu / c).
+  k = 0.69 was estimated from the data; c = 1.85 corrects for the severity weights. The median segment puts 82% of its
+  weight on similar roads; the busiest 1% put about 7%.
+- Prediction = typical rate x (w + (1 - w) x O / mu).
+
+Note on weights: every model already learns with vehicle-km as the weight, so a road with 1,000 cars a day counts
+1/30 as much as one with 30,000 in training. Weights cannot fix a wrong count, though. Risk per car = crashes / cars,
+so a count that is 6 times too low makes the risk 6 times too high, whatever the weights in training.
+
+**A new tie rule, using only the cross-validation years.** The empirical Bayes model and XGBoost came out tied on CV
+deviance (0.0837 vs 0.0839, a 0.2% difference, much smaller than the differences between folds). So models within
+0.5% of the best CV deviance count as tied, and a tie goes to the better **CV ranking** of road segments (the average over
+the three check years, never 2025).
+
+| Model | CV deviance | CV ranking | 2025 deviance | vs baseline | Ranking 2025 | Ranking 2024 (training) |
+|---|---|---|---|---|---|---|
+| **XGBoost, depth 4 (chosen)** | 0.0839 | **75.5%** | **0.0964** | **18.9% less error** | **72.9%** | 75.1% |
+| XGBoost + empirical Bayes | 0.0837 | 69.8% | 0.0964 | 18.9% | 66.2% | 74.7% |
+| Gradient boosting | 0.0843 | 78.7% | 0.0958 | 19.4% | 75.1% | 76.6% |
+| Random forest | 0.0855 | 74.7% | 0.0974 | 18.1% | 72.5% | 73.8% |
+| Poisson regression | 0.0900 | 64.1% | 0.1016 | 14.5% | 62.3% | 63.6% |
+| Condition average (baseline) | 0.1103 | 50.1% | 0.1188 | | 50.5% | 49.7% |
+
+What we learned:
+
+- **Blending makes the same error but ranks roads worse** (66% vs 73% on 2025). It pulls most roads toward the typical
+  value, so it separates risky roads from safe ones less well. It also **does not remove the extremes**: the highest
+  predicted rates are short pieces at busy junctions with many real crashes, and blending keeps them, which is
+  statistically correct because 100+ crashes are not noise. XGBoost already learns how much to trust a road's history
+  from 37,680 segments. So the blending model stays in the comparison and in the code, but the app uses XGBoost.
+- Gradient boosting has the best ranking, but its CV deviance (0.0843) is outside the 0.5% tie, so it is not chosen.
+- Compared with the first county run (74.3%), ranking on 2025 is 72.9% and the error vs baseline is 18.9% (was 19.3%).
+  The new traffic mix changes exposure on 2,418 segments, and the CV now picks depth 4 (a tie with depth 6 at 0.0839).
+- Ceiling: perfect knowledge would reach about **77.1%** ranking on one year of crashes. 72.9% is about 85% of the way
+  from a coin flip to perfect.
+- Strongest features: traffic (log AADT) +121%, past crashes +34%, segment length +6%, weather +3%.
+
+Printout: `data/train_log.txt`. The first run with empirical Bayes, before the tie rule, chose it by 0.0002 of CV
+deviance. That run is kept as `data/train_log_eb_first.txt` for the record.
+
+### Step 8, changed: weather for trips with no forecast yet
+
+The National Weather Service forecasts about 7 days ahead. Before, a later trip was scored as dry. Now
+`08_export_for_app.py` also writes **how often each month and time of day was wet** in Monmouth University's hourly
+weather, 2019–2025 (the model's own definition of wet). The app scores those trips with the **expected risk**:
+
+risk = (1 - p) x dry risk + p x wet risk, with p = the share of wet hours in that month and time of day.
+
+Winter is not mostly wet: about 12–15% of December–February hours had rain or snow (Dec evenings 12%, Feb late nights
+16%), about the same as summer. About a third of wet hours in January and February were snow, 15% in December. The
+screen says, for example: *"In past Decembers (2019–2025), 12% of evening hours had rain or snow, so the risk counts
+that chance."* The user can still pick Rain or Snow.
+
+### What changed for the study trips and the app
+
+- Label cutoffs: Safe up to 3.54, Caution up to 5.38 (were 3.78 / 5.60).
+- Johnny Mac's → Monmouth: the Monmouth Rd route (T6C) is now safest in all 32 conditions. By 3% on weekday days (within
+  5%, "about as safe") up to 9% on rainy weekend nights.
+- Monmouth → Target: T3B (Palmer Ave) when dry, T3A (Cedar Ave) in rain, but always within 5%.
+- Route 36 by Target: still 84 crashes per km against Parker Road's 6, and now **about the same risk per car**
+  (2.42 vs 2.46).
+- The landing page example now shows: about the same at noon on a weekday, the Monmouth Rd route 7% safer on a rainy
+  Friday evening and 9% safer at 1:30 am on a rainy Saturday. `npm test` checks that this story still holds after any
+  retraining.

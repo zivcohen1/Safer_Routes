@@ -1,5 +1,5 @@
 // POST /api/plan  { from: "any address or place", to: "...", departure: "YYYY-MM-DDTHH:mm" (New Jersey time) | null,
-//                   weather: "forecast" | "dry" | "precip" }
+//                   weather: "forecast" | "dry" | "rain" | "snow" ("precip" = rain, kept for old links) }
 // -> Google's route options in Google's own order, each with its crash risk and a verdict against the
 //    other options (safer / about the same / riskier) with the reasons why, plus a one-line summary.
 
@@ -15,6 +15,20 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const meta = countyMeta();
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const TOD_WORDS = { late_night: 'late-night', morning: 'morning', midday: 'midday', evening: 'evening' };
+const nyMonth = (d) => Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', month: 'numeric' }).format(d));
+
+// No forecast yet: how often that month and time of day was wet in past years (Monmouth University, 2019-2025)
+function pastWeather(when, tod) {
+  const c = meta.wet_climate;
+  const m = nyMonth(when);
+  const p = c?.by_month?.[m]?.[tod];
+  if (p == null) return null;
+  const snow = c.snow_share?.[m] ?? 0;
+  const word = snow < 0.05 ? 'rain' : snow > 0.95 ? 'snow' : 'rain or snow';
+  return { p, word, note: `In past ${MONTHS[m - 1]}s (${c.years.replace('-', '–')}), ${Math.round(p * 100)}% of ${TOD_WORDS[tod]} hours had ${word}, so the risk counts that chance.` };
+}
 // The study routes (used without a Google key) are scored like Google's: matched to the county segments
 const studyScorer = makeScorer(dataFor(boxOf(Object.values(meta.pilot_routes).map((r) => decodeStudy(r)))));
 function decodeStudy(r) { return decodePolyline(r.path); }
@@ -72,14 +86,29 @@ export async function POST(request) {
   }
 
   // ---- conditions at departure: light from the sun, time, day, and the forecast for that hour ----
-  let wet = weather === 'precip';
-  let weatherNote = weather === 'precip' ? 'Rain or snow (your choice)' : 'Dry (your choice)';
+  // the model has one wet condition (rain or snow); the label says which one it is
+  const chosen = { rain: 'Rain', precip: 'Rain', snow: 'Snow' }[weather];
+  let wet = Boolean(chosen);
+  let wetLabel = chosen || null;
+  let weatherNote = chosen ? `${chosen} (your choice)` : 'Dry (your choice)';
+  let past = null;
   if (weather === 'forecast') {
     const f = await forecastAt(origin.lat, origin.lon, when);
     wet = f.wet;
+    wetLabel = f.kind;
     weatherNote = f.note;
+    if (!f.available) {
+      past = pastWeather(when, conditionsAt(when, 'dry').tod);
+      weatherNote = past ? `${f.note} ${past.note}` : `${f.note} Assumed dry.`;
+    }
   }
-  const cond = conditionsAt(when, wet ? 'precip' : 'dry');
+  const cond = {
+    ...conditionsAt(when, wet ? 'precip' : 'dry'),
+    wetLabel: wet ? wetLabel || 'Rain' : null,
+    pWet: past ? past.p : null,
+    wetWord: past ? past.word : null,
+  };
+  const weatherText = past ? `${Math.round(past.p * 100)}% chance of ${past.word}` : cond.wetLabel || LABELS.weather.dry;
 
   // score with the county segments around these routes (only the map tiles they touch are loaded)
   const scorer = makeScorer(dataFor(boxOf(options.map((o) => o.path))));
@@ -91,7 +120,7 @@ export async function POST(request) {
     when: when.toISOString(),
     conditions: {
       ...cond,
-      text: [LABELS.light[cond.light], LABELS.weather[cond.weather], LABELS.tod[cond.tod], LABELS.daytype[cond.daytype]],
+      text: [LABELS.light[cond.light], weatherText, LABELS.tod[cond.tod], LABELS.daytype[cond.daytype]],
       weatherNote,
     },
     notes,

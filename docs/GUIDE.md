@@ -453,8 +453,10 @@ The browser sends `{ from, to, departure, weather }`. The server then:
 3. **Forecast (National Weather Service).** Two calls: `api.weather.gov/points/{lat},{lon}` gives the forecast
    office for the starting point; its `forecastHourly` gives the hour of departure. The trip counts as **wet** if
    the chance of precipitation is 50% or more, or 30% or more with rain or snow in the description. If the
-   forecast is unavailable (or more than ~7 days ahead), it assumes dry and says so. The user can also force
-   Dry or Rain/snow.
+   forecast is unavailable (or more than ~7 days ahead), it assumes dry and says so. The user can also choose
+   Dry, Rain or Snow. The model has one wet condition for both; the app says which one the forecast expects
+   (Rain, Snow, or Rain and snow). With no forecast (more than ~7 days ahead), it counts the chance of wet weather
+   from past years (section 14.6).
 4. **Condition.** Light from the **sun's position** at the middle of the trip (departure + 8 minutes), using the
    same NOAA formula as the training data; time of day; weekday (Mon–Fri) or weekend (Sat–Sun). This gives one of
    the 32 conditions, for example `dark|precip|late_night|weekend`.
@@ -486,8 +488,10 @@ The answer goes back to the browser with the routes' lines, the colored pieces f
 
 - **With the browser key** (`NEXT_PUBLIC_GOOGLE_MAPS_KEY`): Google Maps, satellite with road names ("hybrid"),
   with a Map / Satellite button.
-- **Fallback:** if Google refuses the key, or its map pictures do not load within 9 seconds, the app switches to a
-  free map (Leaflet): **Esri World Imagery** satellite with road names, or **OpenStreetMap** streets.
+- **No waiting for Google:** the free map (Leaflet: **Esri World Imagery** satellite with road names, or
+  **OpenStreetMap** streets) shows at once. Google Maps loads underneath, invisible, and replaces it only after
+  Google has drawn its map. If Google refuses the key (its `gm_authFailure` signal) or is not ready within 6 seconds,
+  the free map simply stays, and the app does not try Google again during that visit.
 - The selected route is drawn on top in blue, each studied segment colored by its own risk level (green lower,
   orange medium, red higher). Other routes are light blue and can be tapped. Each route has a bubble with its
   time and its verdict, placed where the routes split.
@@ -496,7 +500,10 @@ The answer goes back to the browser with the routes' lines, the colored pieces f
 
 ### 7.4 The landing page
 
-`/` explains the project. It runs the real county model at build time on one trip (Johnny Mac's → Monmouth
+`/` is built for people who want to use it: one screen with a From / To box ("Check routes" opens `/plan` with that
+trip). **How it works** is closed until you open it (the button, or a link like `/#findings`); inside, every section
+ends with a **Next** arrow, so you move through the story step by step instead of scrolling five pages.
+The story runs the real county model at build time on one trip (Johnny Mac's → Monmouth
 University, two of its routes) at three moments, so the example shows real outputs, not mock-ups: Norwood Ave is
 safer at noon in the rain, the two are about the same on a dry morning, Monmouth Rd is safer at 1:30 am on a
 Saturday. The bars and numbers come from `web/data/county/meta.json`.
@@ -568,8 +575,8 @@ npm run dev      # http://localhost:3000
 
 ## 10. Questions people ask
 
-**Is 67% on the test good? I'm used to 90% training and 87% test.** (Pilot numbers. The county model gets **74%**
-against a ceiling of 78%, with 76.5% on training data, see section 14.)
+**Is 67% on the test good? I'm used to 90% training and 87% test.** (Pilot numbers. The county model gets **73%**
+against a ceiling of 77%, with 75% on training data, see section 14.)
 
 Those numbers come from classification accuracy on problems where the answer is fully knowable. Crashes are rare
 and largely random: 95% of rows have zero crashes, and whether a crash happens on a given block in a given hour
@@ -732,9 +739,9 @@ The method is the pilot's (sections 4–6); this section explains only what chan
 | 2. Geocode | Milepost and intersection methods | Intersections matched **within the same town** ("Main St & Broad St" exists in several towns); the check uses each town's own area. 94.7% of crashes located, 12 m median error. |
 | 3. Segments | ~200 m pieces | **Every drivable street** from the OpenStreetMap file of New Jersey, not 16 routes: 37,680 segments, 6,570 km. Sections between intersections are chained along the same road, then cut. |
 | 4. Attach | Within 50 m, same street or route number | Route numbers compared as numbers (and the NJDOT road code); 80 m on wide highways for route-number matches; ramp crashes attach to the interchange's ramp. **95.4%** attached. |
-| 5. Traffic | Nearest count on the same road within 2 km | 759 TCDS stations; the station's road is set by the segment it stands on. **Each side of a divided road gets half the count** (the pilot gave each side the full two-way count). Roads without a count: lanes × the county's typical count per lane for that road type. |
+| 5. Traffic | Nearest count on the same road within 2 km | 759 TCDS stations; the station's road is set by the segment it stands on. **Each side of a divided road gets half the count** (the pilot gave each side the full two-way count). Roads without a count: lanes × the county's typical count per lane for that road type. **Nov 4:** a road is also known by NJDOT's street code from the crash reports (one street, two names = one road), and between two counts on a road the traffic is a distance-weighted mix. |
 | 6. Table | 32 conditions, severity weights, vehicle-km, past crashes from earlier years | 6,660,160 rows. More road features: intersections, signals and curviness per segment, divided or not. |
-| 7. Models | Poisson-type models scored by Poisson deviance, test once on 2025 | **Cross-validation by year** to choose; zero subsampling to train fast; KNN dropped. |
+| 7. Models | Poisson-type models scored by Poisson deviance, test once on 2025 | **Cross-validation by year** to choose; zero subsampling to train fast; KNN dropped. **Nov 4:** an empirical Bayes model added; a tie on CV deviance goes to the better CV ranking. |
 | 8. Export | Risk per km for every segment and condition | **384 map tiles** instead of one file, so a trip loads only the ~2 km around it. |
 
 ### 14.2 Cross-validation by year (the class method, made time-aware)
@@ -752,48 +759,53 @@ then:    refit on 2020-2024, test ONCE on 2025
 Each setting of each model gets the **average** of its three checks; the best average picks the settings and the
 model. This is steadier than the pilot's single tuning year: one unusual year can no longer decide the winner.
 
-### 14.3 Results
+### 14.3 Results (Nov 4 run)
 
-| Model | CV deviance (avg of 3 folds) | 2025 test deviance | vs baseline | Ranking 2025 |
-|---|---|---|---|---|
-| **XGBoost, depth 6 (chosen)** | **0.0839** | **0.0959** | **19% less error** | 74.3% |
-| Gradient boosting | 0.0843 | 0.0959 | 19% | 75.2% |
-| Random forest | 0.0854 | 0.0974 | 18% | 72.6% |
-| Poisson regression | 0.0900 | 0.1016 | 15% | 62.3% |
-| Baseline (rate per condition) | 0.1104 | 0.1189 | | 50.9% |
+| Model | CV deviance (avg of 3 folds) | CV ranking | 2025 test deviance | vs baseline | Ranking 2025 |
+|---|---|---|---|---|---|
+| **XGBoost, depth 4 (chosen)** | 0.0839 | **75.5%** | **0.0964** | **19% less error** | **72.9%** |
+| XGBoost + empirical Bayes | 0.0837 | 69.8% | 0.0964 | 19% | 66.2% |
+| Gradient boosting | 0.0843 | 78.7% | 0.0958 | 19% | 75.1% |
+| Random forest | 0.0855 | 74.7% | 0.0974 | 18% | 72.5% |
+| Poisson regression | 0.0900 | 64.1% | 0.1016 | 15% | 62.3% |
+| Baseline (rate per condition) | 0.1103 | 50.1% | 0.1188 | | 50.5% |
 
-- XGBoost had the best cross-validation score, so it was chosen before 2025 was looked at. Gradient boosting tied
-  it on 2025; we keep the cross-validation choice.
-- **Overfitting almost gone:** ranking 76.5% on training data vs 74.3% on 2025 (pilot: 80% vs 67%). With 37,680
-  segments the model cannot memorize individual roads.
-- **Ceiling:** with perfect knowledge of every segment's risk, one year of random crashes allows only about
-  **77.8%** ranking. The county model reaches 74.3%: about 87% of the way from a coin flip to perfect.
+- **How the winner is picked (only the cross-validation years, never 2025):** the lowest CV deviance, and models within
+  0.5% of it count as a tie (that is smaller than the differences between folds). A tie goes to the better CV ranking.
+  XGBoost and the empirical Bayes model tied (0.0839 vs 0.0837), and XGBoost ranks roads much better (75.5% vs 69.8%).
+- **Empirical Bayes (the Highway Safety Manual method)** blends each road's own crash history with what similar roads
+  have, more for roads with little traffic. It made the same error on 2025 but ranked roads worse (66% vs 73%), and it
+  does not remove the extreme values, which come from short pieces at busy junctions with many real crashes. XGBoost
+  already learns how far to trust a road's history from 37,680 segments. See `county/WORKLOG.md`, Update 1.
+- **Overfitting is small:** ranking 75.1% on training data (2024) vs 72.9% on 2025 (pilot: 80% vs 67%).
+- **Ceiling:** with perfect knowledge of every segment's risk, one year of random crashes allows only about **77%**
+  ranking. The county model reaches 72.9%: about 85% of the way from a coin flip to perfect.
 - Deviance values are per row and much smaller than the pilot's because 99% of county rows have no crash.
   Compare models within one table, not across the pilot and the county.
 - Strongest features: traffic (log AADT), past crashes on the segment, segment length, weather.
 
 ### 14.4 What changed for the study trips, and why
 
-| Trip | Pilot | County |
+| Trip | Pilot | County (Nov 4) |
 |---|---|---|
 | Monmouth → Johnny Mac's | Norwood Ave (T5A), 32 of 32 | **Monmouth Rd (T5B), 32 of 32** |
 | Target → Monmouth | Route 36 (T4A), 29 of 32 | **Parker Rd (T4B), 32 of 32** |
-| Johnny Mac's → Monmouth | Corlies + Norwood (T6B), 27 of 32 | **depends on the moment**: Monmouth Rd (T6C) in 20, mostly dark and dry; T6B in 12, mostly daylight rain |
-| Monmouth → Target | Palmer Ave (T3B), 32 of 32 | T3B when dry (20), Cedar Ave (T3A) in rain (12) |
+| Johnny Mac's → Monmouth | Corlies + Norwood (T6B), 27 of 32 | **Monmouth Rd (T6C), 32 of 32**: within 5% on weekday days, up to 9% safer on rainy weekend nights |
+| Monmouth → Target | Palmer Ave (T3B), 32 of 32 | T3B when dry (20), Cedar Ave (T3A) in rain (12), always within 5% |
 | Bluffs trips | T1B, T2B | unchanged |
 
 Two reasons:
 
 1. **The divided-road fix.** Norwood Ave in Deal and Route 36 by Target are divided roads. The pilot gave each side
    the full two-way count (Route 36: 60,884 cars a day), so they looked twice as busy, and about half as risky per car,
-   as they are. Now each side gets half (Route 36: 30,442).
+   as they are. Now each side gets half (Route 36: about 30,000).
 2. **Learning from the whole county.** A few crashes on one stretch move its prediction less, because the model
    knows what thousands of similar roads do.
 
-**"Busy isn't dangerous" still holds.** Route 36 by Target: 84 crashes per km (2019–2024), risk 2.38 per km. Parker
-Road: 6 crashes per km, risk 3.15 per km. Fourteen times the crashes, lower risk per car, because it carries about
-eight times the traffic. The Route 36 option back from Target now loses because it also uses Monmouth Road in
-West Long Branch (risk 5.28 per km).
+**"Busy isn't dangerous" still holds.** Route 36 by Target: 84 crashes per km (2019–2024). Parker Road: 6. Fourteen
+times the crashes, and per car **about the same risk** (2.42 vs 2.46 per km), because Route 36 carries about eight times
+the traffic. The Route 36 option back from Target loses because it also uses Monmouth Road in West Long Branch
+(5.23 per km).
 
 ### 14.5 Limits of the county version
 
@@ -802,3 +814,14 @@ West Long Branch (risk 5.28 per km).
 - 82% of segments (mostly residential streets) have estimated traffic. They hold 42% of the training crashes.
 - 2025 reports may still be arriving at NJDOT; town-years with gaps are left out of the test.
 - Outside Monmouth County the app says "No crash data". The same eight steps work for any New Jersey county.
+- Some counts look low and are kept because nothing in the data contradicts them, for example Kings Highway East in
+  Middletown (279 cars a day, 2015). We change a count only with evidence, such as NJDOT's street code linking one
+  street's two names (Ridge Avenue / Wickapecko Drive).
+
+### 14.6 Weather for trips with no forecast yet
+
+The National Weather Service forecasts about 7 days ahead. For a later trip, the app uses how often that month and
+time of day was wet in 2019–2025 (p) and scores the **expected risk**: (1 − p) × dry risk + p × wet risk. Even winter is
+mostly dry: about 12–15% of December–February hours had rain or snow, roughly a third of them snow in January and
+February. The screen shows the chance (for example, "12% chance of rain or snow"), and the user can still pick Rain or
+Snow.

@@ -48,6 +48,7 @@ train = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(train)
 sys.modules["__main__"].Features, sys.modules["__main__"].RateModel = train.Features, train.RateModel
 sys.modules["__main__"].ConditionAverage = train.ConditionAverage
+sys.modules["__main__"].EBModel = train.EBModel
 
 
 def encode_polyline(points):
@@ -251,6 +252,22 @@ def main():
     tr = rows_t[rows_t["year"] < 2025].merge(conds, on="cond")
     rate_of = lambda g: g["crashes"].sum() / g["exposure"].sum() * 1e6
     effects = {col: {k: round(rate_of(g), 2) for k, g in tr.groupby(col)} for col in COND}
+    # How often an hour was wet (rain or snow) in each month and time of day, 2019-2025 (Monmouth University's
+    # hourly weather, the same definition as the model's): the app uses it for trips with no forecast yet.
+    lines = (DATA / "weather_hourly.csv").read_text().splitlines()
+    wx = pd.read_csv(DATA / "weather_hourly.csv", skiprows=next(i for i, l in enumerate(lines) if l.startswith("time,")))
+    wx["time"] = pd.to_datetime(wx["time"])
+    num = lambda c: pd.to_numeric(wx[c], errors="coerce").fillna(0)
+    wx["wet"] = (num("rain (mm)") > 0.1) | (num("precipitation (mm)") > 0.1) | (num("snowfall (cm)") > 0)
+    wx["snow"] = num("snowfall (cm)") > 0
+    hr = wx["time"].dt.hour
+    wx["tod"] = np.select([(hr >= 22) | (hr < 4), hr < 10, hr < 16], ["late_night", "morning", "midday"], "evening")
+    wx["month"] = wx["time"].dt.month
+    wet_climate = {
+        "years": f"{wx['time'].dt.year.min()}-{wx['time'].dt.year.max()}",
+        "by_month": {int(m): {k: round(float(v), 3) for k, v in g.groupby("tod")["wet"].mean().items()} for m, g in wx.groupby("month")},
+        "snow_share": {int(m): round(float(g.loc[g["wet"], "snow"].mean()) if g["wet"].any() else 0.0, 3) for m, g in wx.groupby("month")},
+    }
     best = comp.iloc[0]
     base = comp.set_index("model").loc["Condition average (baseline)"]
     attached = pd.read_csv(DATA / "crashes_on_segments.csv", usecols=["use"])
@@ -272,6 +289,7 @@ def main():
                           "unit": "risk per km = expected severity-weighted crashes per million vehicle-km"},
         "conditions": conds["key"].tolist(),
         "condition_effects_2020_2024": effects,
+        "wet_climate": wet_climate,
         "severity_weights": {"O": 1, "C": 2, "B": 3, "A": 6, "K": 6},
         "fact_keys": FACT_KEYS,
         "places": {k: {"name": v[0], "lat": v[1], "lon": v[2]} for k, v in PLACES.items()},

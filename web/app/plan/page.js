@@ -10,15 +10,29 @@ const PLACES = Object.values(meta.places).map((p) => p.name);
 const miles = (km) => `${(km * 0.621371).toFixed(1)} mi`;
 const LIGHT_ICON = { day: 'sun', twilight: 'dusk', dark: 'moon' };
 
-function RouteRow({ o, open, google, onSelect, onHover }) {
+const pctText = (x) => `${Math.round(x * 100)}%`;
+const WEATHER_ICON = { Dry: 'dry', Rain: 'rain', Snow: 'snow', 'Rain and snow': 'snow' };
+
+// The short line under a route's name: how it compares, in a few words
+function compareText(o) {
+  if (o.verdict === 'unscored') return `Only ${pctText(o.coverage)} in our crash data`;
+  if (o.verdict === 'only') return 'Nothing to compare';
+  if (o.verdict === 'safer') return 'Lowest crash risk';
+  if (o.verdict === 'similar') return o.vsSafest > 0.005 ? `${pctText(o.vsSafest)} more risk, too close to call` : 'Lowest crash risk, others close';
+  return `${pctText(o.vsSafest)} more crash risk`;
+}
+
+// One route = one compact row (like Google Maps). Tap it to select it on the map and see why.
+function RouteRow({ o, selected, open, google, onToggle, onHover }) {
   const v = VERDICTS[o.verdict] || VERDICTS.unscored;
   const [more, setMore] = useState(false);
+  const hasWhy = o.because.length > 0 || o.details.length > 0 || o.covered;
   return (
     <div
       role="button" tabIndex={0} aria-expanded={open}
-      className={`row${open ? ' open' : ''}`}
-      onClick={() => onSelect(o.id)}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(o.id); } }}
+      className={`row${selected ? ' sel' : ''}${open ? ' open' : ''}`}
+      onClick={() => onToggle(o.id)}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle(o.id); } }}
       onMouseEnter={() => onHover(o.id)} onMouseLeave={() => onHover(null)}
     >
       <div className="row-head">
@@ -26,8 +40,8 @@ function RouteRow({ o, open, google, onSelect, onHover }) {
         <div className="row-main">
           <div className="row-title">{o.via || o.name}</div>
           <div className="row-sub">
-            <span className={`vpill ${v.cls}`}><Icon name={v.icon} size={14} strokeWidth={2.2} />{v.text}</span>
-            {google && o.order === 1 && <span className="muted">Google&apos;s pick</span>}
+            <span className={`vpill ${v.cls}`}><Icon name={v.icon} size={14} strokeWidth={2.2} />{v.short}</span>
+            <span className="row-compare">{compareText(o)}</span>
           </div>
         </div>
         <div className="row-time">
@@ -35,26 +49,26 @@ function RouteRow({ o, open, google, onSelect, onHover }) {
           {o.minutes != null && <span>{miles(o.km)}</span>}
         </div>
       </div>
-      <p className="row-verdict">{o.verdictText}</p>
+      <div className="row-foot">
+        {o.covered && (
+          <span className="row-level"><i style={{ background: LABEL_COLORS[o.label] }} />{o.label} right now</span>
+        )}
+        {google && o.order === 1 && <span className="muted">Google&apos;s pick</span>}
+        {hasWhy && (
+          <span className="row-why">{open ? 'Hide' : o.verdict === 'riskier' ? 'Why riskier?' : o.verdict === 'safer' ? 'Why safer?' : 'Details'}
+            <Icon name="chevron" size={16} className={open ? 'rot-up' : 'rot-down'} />
+          </span>
+        )}
+      </div>
       {open && (
-        <div className="row-body">
-          {o.because.length > 0 && (
-            <>
-              <p className="why-title">{o.verdict === 'riskier' ? 'Why it is riskier' : 'Why it is safer'}</p>
-              <ul className="why">{o.because.map((b) => <li key={b}>{b}</li>)}</ul>
-            </>
-          )}
-          {o.covered && (
-            <div className="level">
-              Risk level right now
-              <span className="label" style={{ background: LABEL_COLORS[o.label] }}>{o.label}</span>
-            </div>
-          )}
+        <div className="row-body" onClick={(e) => e.stopPropagation()}>
+          <p className="row-verdict">{o.verdictText}</p>
+          {o.because.length > 0 && <ul className="why">{o.because.map((b) => <li key={b}>{b}</li>)}</ul>}
           {o.details.length > 0 && (
             <>
-              <button type="button" className="linkish" onClick={(e) => { e.stopPropagation(); setMore(!more); }} aria-expanded={more}>
+              <button type="button" className="linkish" onClick={() => setMore(!more)} aria-expanded={more}>
                 <Icon name="chevron" size={16} className={more ? 'rot' : ''} />
-                {more ? 'Hide route details' : 'Route details'}
+                {more ? 'Less about this route' : 'More about this route'}
               </button>
               {more && (
                 <div className="details">
@@ -78,6 +92,7 @@ export default function Home() {
   const [weather, setWeather] = useState('forecast');
   const [result, setResult] = useState(null);
   const [selected, setSelected] = useState(null);
+  const [open, setOpen] = useState(null);
   const [hover, setHover] = useState(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -100,6 +115,7 @@ export default function Home() {
       if (!r.ok) throw new Error(data.error || 'Something went wrong.');
       setResult(data);
       setSelected(data.options[0]?.id ?? null);   // like Google Maps: its first route starts selected
+      setOpen(null);
     } catch (err) {
       if (ticket !== latest.current) return;
       setError(err.message);
@@ -112,7 +128,18 @@ export default function Home() {
   const params = { from, to, leave, departure, weather };
   const searchWith = (changes) => run({ ...params, ...changes });
 
-  useEffect(() => { run({ from: 'Monmouth University', to: "Johnny Mac's", leave: 'now', departure: '', weather: 'forecast' }); }, [run]);
+  // A link like /plan?from=Freehold&to=Red%20Bank (from the home page) starts with that trip
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const start = { from: q.get('from') || 'Monmouth University', to: q.get('to') || "Johnny Mac's", leave: 'now', departure: '', weather: 'forecast' };
+    setFrom(start.from);
+    setTo(start.to);
+    run(start);
+  }, [run]);
+  const toggle = useCallback((id) => {
+    setSelected(id);
+    setOpen((cur) => (cur === id ? null : id));
+  }, []);
 
   const google = result?.mode === 'google';
   const c = result?.conditions;
@@ -163,11 +190,12 @@ export default function Home() {
               />
             )}
             <label className="pill">
-              <Icon name={weather === 'precip' ? 'rain' : 'dry'} size={18} />
+              <Icon name={{ rain: 'rain', snow: 'snow' }[weather] || 'dry'} size={18} />
               <select aria-label="Weather" value={weather} onChange={(e) => { setWeather(e.target.value); searchWith({ weather: e.target.value }); }}>
                 <option value="forecast">Weather: forecast</option>
                 <option value="dry">Weather: dry</option>
-                <option value="precip">Weather: rain or snow</option>
+                <option value="rain">Weather: rain</option>
+                <option value="snow">Weather: snow</option>
               </select>
             </label>
             <button type="submit" className="go"><Icon name="search" size={18} strokeWidth={2.2} />Search</button>
@@ -185,36 +213,30 @@ export default function Home() {
 
         {result && (
           <>
-            <div className="conds">
+            <div className="conds" title={c.weatherNote}>
               <span className="cond-when">{c.local}</span>
               <span className="cond"><Icon name={LIGHT_ICON[c.light]} size={16} />{c.text[0]}</span>
-              <span className="cond"><Icon name={c.weather === 'precip' ? 'rain' : 'dry'} size={16} />{c.text[1]}</span>
-              <span className="cond"><Icon name="clock" size={16} />{c.text[2]}</span>
+              <span className="cond"><Icon name={WEATHER_ICON[c.text[1]] || 'rain'} size={16} />{c.text[1]}</span>
+              <span className="cond"><Icon name="clock" size={16} />{c.text[2].replace(/ \(.*\)/, '')}</span>
               <span className="cond"><Icon name="calendar" size={16} />{c.text[3]}</span>
               <p className="cond-note">{c.weatherNote}</p>
             </div>
 
             <div className="safety">
               <Icon name="shield" size={22} className="safety-icon" strokeWidth={2} />
-              <div>
-                <p className="safety-head">{result.summary.headline}</p>
-                {result.summary.why.length > 0 && <ul>{result.summary.why.map((w) => <li key={w}>{w}</li>)}</ul>}
-              </div>
+              <p className="safety-head">{result.summary.headline}</p>
             </div>
 
             {result.notes.length > 0 && <p className="note">{result.notes.join(' ')}</p>}
 
             <div className="routes">
               {result.options.map((o) => (
-                <RouteRow key={o.id} o={o} open={o.id === selected} google={google} onSelect={setSelected} onHover={setHover} />
+                <RouteRow
+                  key={o.id} o={o} selected={o.id === selected} open={o.id === open} google={google}
+                  onToggle={toggle} onHover={setHover}
+                />
               ))}
             </div>
-
-            <p className="fine">
-              &quot;Safer&quot; compares the routes in this list: the lowest expected crash risk for the whole trip, at least 5% below the others.
-              &quot;Risk level&quot; is the model&apos;s fixed scale per km (Safe up to {result.cutoffs.safe_up_to.toFixed(2)}, Caution up to{' '}
-              {result.cutoffs.caution_up_to.toFixed(2)}, Dangerous above), so late at night in the rain even the safer route can be Dangerous.
-            </p>
           </>
         )}
 
@@ -227,6 +249,12 @@ export default function Home() {
             the week. Tested on unseen {meta.model.test_year} crashes, it made {Math.round(meta.model.improvement_vs_baseline * 100)}% less
             error than a simple baseline. We match each Google route to those road segments and add up the risk along the way. Crash
             data covers every street in Monmouth County, New Jersey. This is guidance based on past crashes, not a guarantee.
+          </p>
+          <p>
+            &quot;Safer&quot; compares the routes in the list: the lowest expected crash risk for the whole trip, at least 5% below the others.
+            &quot;Risk level&quot; is a fixed scale per km (Safe up to {meta.label_cutoffs.safe_up_to.toFixed(2)}, Caution up to{' '}
+            {meta.label_cutoffs.caution_up_to.toFixed(2)}, Dangerous above), so late at night in the rain even the safer route can be Dangerous.
+            {' '}<Link href="/#how">How it works</Link>
           </p>
         </details>
       </section>

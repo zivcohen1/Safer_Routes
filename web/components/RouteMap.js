@@ -3,8 +3,10 @@
 // The map, styled like Google Maps directions: every route option with a time bubble (time + Safer / Riskier),
 // the selected route on top in blue with its crash risk colored along the way, the other options in light blue
 // (tap to select), a white dot at the start and a red pin at the end, and a Satellite / Map switch.
-// Uses Google Maps when NEXT_PUBLIC_GOOGLE_MAPS_KEY is set and works; if Google refuses the key or its map
-// pictures don't load within a few seconds, it switches to the free map (Esri satellite / OpenStreetMap).
+// The free map (Esri satellite / OpenStreetMap) shows right away. When NEXT_PUBLIC_GOOGLE_MAPS_KEY is set, Google
+// Maps loads underneath, invisible, and replaces the free map only once Google has really drawn its map pictures.
+// If Google refuses the key (gm_authFailure) or is not ready within a few seconds, the free map simply stays:
+// nobody waits for Google.
 
 import 'leaflet/dist/leaflet.css';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -23,7 +25,7 @@ const SEL_EDGE = '#0b4ea2';
 const ALT = '#a9bdf5';
 const ALT_EDGE = '#6f86d6';
 const CENTER = [40.27, -74.01];
-const GOOGLE_WAIT_MS = 9000;
+const GOOGLE_WAIT_MS = 6000;   // after this, stop trying Google for this visit (the free map is already showing)
 
 const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services';
 const ESRI_ATTR = 'Imagery &copy; Esri, Maxar, Earthstar Geographics, and the GIS User Community';
@@ -99,7 +101,7 @@ function loadGoogleMaps(key) {
   return googleLoading;
 }
 
-function GoogleMap({ apiKey, options, selectedId, hoverId, places, mapType, onSelect, onFail }) {
+function GoogleMap({ apiKey, options, selectedId, hoverId, places, mapType, onSelect, onFail, onReady }) {
   const box = useRef(null);
   const map = useRef(null);
   const drawn = useRef([]);
@@ -124,7 +126,7 @@ function GoogleMap({ apiKey, options, selectedId, hoverId, places, mapType, onSe
         // If Google's map pictures never arrive (key not allowed for the Maps JavaScript API, billing, blocked
         // network), the map stays grey: switch to the free map instead.
         let loaded = false;
-        maps.event.addListenerOnce(map.current, 'tilesloaded', () => { loaded = true; });
+        maps.event.addListenerOnce(map.current, 'tilesloaded', () => { loaded = true; clearTimeout(watchdog.current); onReady(); });
         watchdog.current = setTimeout(() => { if (!loaded) onFail('Google map pictures did not load'); }, GOOGLE_WAIT_MS);
       }
       map.current.setMapTypeId(mapType === 'satellite' ? 'hybrid' : 'roadmap');
@@ -186,7 +188,7 @@ function GoogleMap({ apiKey, options, selectedId, hoverId, places, mapType, onSe
       }
     }).catch(() => onFail('Google Maps could not load'));
     return () => { cancelled = true; };
-  }, [apiKey, options, selectedId, hoverId, places, mapType, onSelect, onFail]);
+  }, [apiKey, options, selectedId, hoverId, places, mapType, onSelect, onFail, onReady]);
 
   return <div ref={box} className="map" />;
 }
@@ -268,37 +270,44 @@ function FreeMap({ options, selectedId, hoverId, places, mapType, onSelect }) {
 }
 
 // ---------------------------------------------------------------- the map with its floating controls
+const GOOGLE_OFF = 'saferRoutesGoogleMapOff';
+const googleOffBefore = () => { try { return window.sessionStorage.getItem(GOOGLE_OFF) === '1'; } catch { return false; } };
+
 export default function RouteMap(props) {
   const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY;
-  const [failed, setFailed] = useState(false);
+  // 'trying': Google loads hidden under the free map | 'ready': Google is shown | 'off': free map only
+  const [google, setGoogle] = useState(apiKey ? 'trying' : 'off');
   const [mapType, setMapType] = useState('satellite');
+  useEffect(() => { if (google === 'trying' && googleOffBefore()) setGoogle('off'); }, [google]);
   const onFail = useCallback((why) => {
-    if (typeof console !== 'undefined') console.warn(`Safer Routes: ${why}; using the free map instead.`);
-    setFailed(true);
+    if (typeof console !== 'undefined') console.warn(`Safer Routes: ${why}; using the free map.`);
+    try { window.sessionStorage.setItem(GOOGLE_OFF, '1'); } catch { /* private mode: try again next time */ }
+    setGoogle('off');
   }, []);
-  const useGoogle = apiKey && !failed;
+  const onReady = useCallback(() => setGoogle((g) => (g === 'trying' ? 'ready' : g)), []);
   const has = props.options?.length > 0;
   const other = mapType === 'satellite' ? 'map' : 'satellite';
 
   return (
     <div className="mapwrap">
-      {has && (useGoogle
-        ? <GoogleMap apiKey={apiKey} onFail={onFail} mapType={mapType} {...props} />
-        : <FreeMap mapType={mapType} {...props} />)}
-      {!has && <div className="map map-empty">{props.busy ? 'Finding routes…' : 'Enter a trip to see the routes.'}</div>}
+      {google !== 'ready' && <FreeMap mapType={mapType} {...props} />}
+      {google !== 'off' && (
+        <div className={google === 'ready' ? 'gm-layer' : 'gm-layer gm-hidden'} aria-hidden={google !== 'ready'}>
+          <GoogleMap apiKey={apiKey} onFail={onFail} onReady={onReady} mapType={mapType} {...props} />
+        </div>
+      )}
+      {!has && <div className="map-hint">{props.busy ? 'Finding routes…' : 'Enter a trip to see the routes.'}</div>}
+      <button type="button" className={`layers to-${other}`} onClick={() => setMapType(other)} aria-label={`Show ${other === 'map' ? 'map' : 'satellite'} view`}>
+        <span>{other === 'map' ? 'Map' : 'Satellite'}</span>
+      </button>
       {has && (
-        <>
-          <button type="button" className={`layers to-${other}`} onClick={() => setMapType(other)} aria-label={`Show ${other === 'map' ? 'map' : 'satellite'} view`}>
-            <span>{other === 'map' ? 'Map' : 'Satellite'}</span>
-          </button>
-          <div className="legend">
-            <span className="legend-title">Crash risk on the selected route</span>
-            <span><i style={{ background: LEVEL_COLORS.low }} />Lower</span>
-            <span><i style={{ background: LEVEL_COLORS.medium }} />Medium</span>
-            <span><i style={{ background: LEVEL_COLORS.high }} />Higher</span>
-            <span><i style={{ background: SEL }} />No data</span>
-          </div>
-        </>
+        <div className="legend">
+          <span className="legend-title">Crash risk on the selected route</span>
+          <span><i style={{ background: LEVEL_COLORS.low }} />Lower</span>
+          <span><i style={{ background: LEVEL_COLORS.medium }} />Medium</span>
+          <span><i style={{ background: LEVEL_COLORS.high }} />Higher</span>
+          <span><i style={{ background: SEL }} />No data</span>
+        </div>
       )}
     </div>
   );

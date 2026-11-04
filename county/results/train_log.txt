@@ -1,38 +1,44 @@
 Rows: 6,660,160 | segments 37,680 | crash rows 63,811 (0.96%)
-  Condition average (baseline)   {}                                       CV deviance 0.1104 (folds 0.1075, 0.1106, 0.1132) [2s]
-  -> Condition average (baseline): chosen {}, 2025 deviance 0.1189, ranking 0.509 [2s]
-  Poisson regression             {"alpha": 0.001}                         CV deviance 0.0901 (folds 0.0853, 0.0894, 0.0956) [16s]
-  Poisson regression             {"alpha": 0.01}                          CV deviance 0.0900 (folds 0.0853, 0.0894, 0.0954) [27s]
-  Poisson regression             {"alpha": 0.1}                           CV deviance 0.0909 (folds 0.0861, 0.0904, 0.0961) [34s]
-  -> Poisson regression: chosen {'alpha': 0.01}, 2025 deviance 0.1016, ranking 0.623 [41s]
-  Random forest                  {"min_samples_leaf": 20}                 CV deviance 0.0854 (folds 0.0801, 0.0842, 0.0920) [54s]
-  Random forest                  {"min_samples_leaf": 50}                 CV deviance 0.0860 (folds 0.0807, 0.0849, 0.0923) [66s]
-  Random forest                  {"min_samples_leaf": 100}                CV deviance 0.0866 (folds 0.0819, 0.0855, 0.0925) [77s]
-  -> Random forest: chosen {'min_samples_leaf': 20}, 2025 deviance 0.0974, ranking 0.726 [86s]
-  Gradient boosting              {"learning_rate": 0.05, "min_samples_leaf": 50} CV deviance 0.0843 (folds 0.0787, 0.0836, 0.0906) [121s]
-  Gradient boosting              {"learning_rate": 0.1, "min_samples_leaf": 100} CV deviance 0.0856 (folds 0.0809, 0.0844, 0.0917) [155s]
-  -> Gradient boosting: chosen {'learning_rate': 0.05, 'min_samples_leaf': 50}, 2025 deviance 0.0959, ranking 0.752 [174s]
-  XGBoost                        {"max_depth": 4}                         CV deviance 0.0839 (folds 0.0778, 0.0833, 0.0906) [193s]
-  XGBoost                        {"max_depth": 6}                         CV deviance 0.0839 (folds 0.0779, 0.0832, 0.0905) [220s]
-  -> XGBoost: chosen {'max_depth': 6}, 2025 deviance 0.0959, ranking 0.743 [234s]
+  Condition average (baseline)   {}                                       CV deviance 0.1103 (folds 0.1075, 0.1106, 0.1130) [5s]
+  -> Condition average (baseline): chosen {}, 2025 deviance 0.1188, ranking 0.505 [5s]
+  Poisson regression             {"alpha": 0.001}                         CV deviance 0.0901 (folds 0.0853, 0.0894, 0.0955) [28s]
+  Poisson regression             {"alpha": 0.01}                          CV deviance 0.0900 (folds 0.0853, 0.0894, 0.0954) [45s]
+  Poisson regression             {"alpha": 0.1}                           CV deviance 0.0908 (folds 0.0861, 0.0904, 0.0959) [58s]
+  -> Poisson regression: chosen {'alpha': 0.01}, 2025 deviance 0.1016, ranking 0.623 [71s]
+  Random forest                  {"min_samples_leaf": 20}                 CV deviance 0.0855 (folds 0.0803, 0.0842, 0.0920) [84s]
+  Random forest                  {"min_samples_leaf": 50}                 CV deviance 0.0860 (folds 0.0809, 0.0846, 0.0925) [97s]
+  Random forest                  {"min_samples_leaf": 100}                CV deviance 0.0868 (folds 0.0820, 0.0855, 0.0930) [109s]
+  -> Random forest: chosen {'min_samples_leaf': 20}, 2025 deviance 0.0974, ranking 0.725 [119s]
+  Gradient boosting              {"learning_rate": 0.05, "min_samples_leaf": 50} CV deviance 0.0843 (folds 0.0787, 0.0838, 0.0905) [162s]
+  Gradient boosting              {"learning_rate": 0.1, "min_samples_leaf": 100} CV deviance 0.0856 (folds 0.0806, 0.0846, 0.0915) [201s]
+  -> Gradient boosting: chosen {'learning_rate': 0.05, 'min_samples_leaf': 50}, 2025 deviance 0.0958, ranking 0.751 [223s]
+  XGBoost                        {"max_depth": 4}                         CV deviance 0.0839 (folds 0.0778, 0.0834, 0.0904) [245s]
+  XGBoost                        {"max_depth": 6}                         CV deviance 0.0839 (folds 0.0779, 0.0833, 0.0906) [272s]
+  -> XGBoost: chosen {'max_depth': 4}, 2025 deviance 0.0964, ranking 0.729 [285s]
+  XGBoost + empirical Bayes      {"max_depth": 4}                         CV deviance 0.0837 (folds 0.0782, 0.0833, 0.0898) [335s]
+  XGBoost + empirical Bayes      {"max_depth": 6}                         CV deviance 0.0839 (folds 0.0788, 0.0834, 0.0895) [401s]
+     empirical Bayes on 2020-2024: {'k': 0.69, 'c': 1.849, 'w_median': 0.82, 'w_busiest_1pct': 0.069} (w = weight on what similar roads have)
+  -> XGBoost + empirical Bayes: chosen {'max_depth': 4}, 2025 deviance 0.0964, ranking 0.662 [430s]
+Tied on CV deviance (within 0.5%): XGBoost + empirical Bayes (CV ranking 0.698), XGBoost (CV ranking 0.755)
 
 Chosen by cross-validation (never by 2025): XGBoost
-                       model                                        settings  cv_deviance  test_deviance  test_D2  train2024_D2  test_ranking  train2024_ranking  test_top1pct_found  test_vs_baseline
-                     XGBoost                                {"max_depth": 6}       0.0839         0.0959   0.4406        0.4776        0.7426             0.7648              0.5030            0.1931
-           Gradient boosting {"learning_rate": 0.05, "min_samples_leaf": 50}       0.0843         0.0959   0.4411        0.4797        0.7522             0.7666              0.5211            0.1938
-               Random forest                        {"min_samples_leaf": 20}       0.0854         0.0974   0.4319        0.4575        0.7262             0.7431              0.5030            0.1806
-          Poisson regression                                 {"alpha": 0.01}       0.0900         0.1016   0.4077        0.4250        0.6229             0.6367              0.4759            0.1456
-Condition average (baseline)                                              {}       0.1104         0.1189   0.3068        0.3137        0.5093             0.5178              0.0542            0.0000
-Ceiling: a model that knew every segment's true risk would rank about 77.8% of pairs correctly on one year of crashes (ours: 74.3%)
+                       model                                        settings  cv_deviance  cv_ranking  test_deviance  test_D2  train2024_D2  test_ranking  train2024_ranking  test_top1pct_found  test_vs_baseline
+                     XGBoost                                {"max_depth": 4}       0.0839      0.7550         0.0964   0.4380        0.4658        0.7295             0.7508              0.5090            0.1890
+   XGBoost + empirical Bayes                                {"max_depth": 4}       0.0837      0.6978         0.0964   0.4378        0.5006        0.6621             0.7465              0.5030            0.1886
+           Gradient boosting {"learning_rate": 0.05, "min_samples_leaf": 50}       0.0843      0.7865         0.0958   0.4416        0.4801        0.7508             0.7659              0.5151            0.1941
+               Random forest                        {"min_samples_leaf": 20}       0.0855      0.7473         0.0974   0.4323        0.4594        0.7249             0.7380              0.5060            0.1807
+          Poisson regression                                 {"alpha": 0.01}       0.0900      0.6405         0.1016   0.4077        0.4254        0.6229             0.6357              0.4759            0.1452
+Condition average (baseline)                                              {}       0.1103      0.5014         0.1188   0.3071        0.3149        0.5046             0.4968              0.0542            0.0000
+Ceiling: a model that knew every segment's true risk would rank about 77.1% of pairs correctly on one year of crashes (ours: 72.9%)
 Most important features (2025 deviance increase when shuffled):
-log_aadt                  +187.2%
-past_weighted_per_year     +32.0%
-length_m                    +6.6%
-weather                     +3.8%
-intersections_per_km        +0.8%
-light                       +0.8%
-daytype                     +0.5%
+log_aadt                  +121.0%
+past_weighted_per_year     +34.0%
+length_m                    +5.7%
+weather                     +2.9%
+intersections_per_km        +1.0%
 signals_per_km              +0.5%
-curviness                   +0.5%
-speed_mph                   +0.5%
-Done in 273s
+daytype                     +0.5%
+tod                         +0.4%
+speed_mph                   +0.3%
+light                       +0.2%
+Done in 460s

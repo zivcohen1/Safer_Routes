@@ -23,6 +23,7 @@ export const STATS = {
 };
 export const CONDITION_RATES = meta.condition_effects_2020_2024;   // crashes per million vehicle-km, 2020–2024
 export const BUSY = meta.nj36.busy;
+export const PLACE_NAMES = Object.values(meta.places).map((p) => p.name);
 
 // ---- drawing: lat/lon -> SVG coordinates ----
 function projector(bounds, width, aspect = null) {
@@ -67,14 +68,14 @@ export function networkDrawing(width = 560) {
 }
 
 // ---- the interactive example: Johnny Mac's -> Monmouth University at different moments ----
-// Two of the trip's study routes, about the same length. With the county model the safer one changes with the moment:
-// Norwood Avenue in the rain by day, Monmouth Road late at night (see data/study_routes_county_model.csv).
+// Two of the trip's study routes, about the same length. With the county model the answer changes with the moment:
+// about the same at noon on a weekday, the Monmouth Rd route clearly safer on a rainy weekend night (npm test checks it).
 const DEMO = { from: 'JOHNNY_MACS', to: 'CAMPUS', routes: { T6B: 'via Norwood Ave', T6C: 'via Monmouth Rd' } };
 export const PHONE_MAP_ASPECT = 296 / 470;
 const MOMENTS = [
-  { key: 'rain', title: 'Tuesday, noon', at: '2026-11-10T12:00', weather: 'precip' },
-  { key: 'morning', title: 'Thursday, 9 am', at: '2026-11-12T09:00', weather: 'dry' },
-  { key: 'late', title: 'Saturday, 1:30 am', at: '2026-11-14T01:30', weather: 'dry' },
+  { key: 'noon', title: 'Tuesday, noon', at: '2026-11-10T12:00', weather: 'dry' },
+  { key: 'evening', title: 'Friday, 6 pm', at: '2026-11-13T18:00', weather: 'precip' },
+  { key: 'late', title: 'Saturday, 1:30 am', at: '2026-11-14T01:30', weather: 'precip' },
 ];
 
 function bubbleSpot(pathPts, other, xy) {
@@ -112,7 +113,7 @@ export function tripExample() {
     const r = scorer.evaluate(routes, cond);
     return {
       key: m.key, title: m.title, sub: `${LABELS.light[cond.light]} · ${cond.weather === 'precip' ? 'rain' : 'dry'}`,
-      conditions: [LABELS.light[cond.light], LABELS.weather[cond.weather], LABELS.tod[cond.tod], LABELS.daytype[cond.daytype]],
+      conditions: [LABELS.light[cond.light], LABELS.weather[cond.weather], LABELS.tod[cond.tod].replace(/ \(.*\)/, ''), LABELS.daytype[cond.daytype]],
       headline: r.summary.headline,
       options: r.options.map((o) => ({
         id: o.id, via: o.via, name: o.name, miles: (o.km * 0.621371).toFixed(1), verdict: o.verdict, verdictText: o.verdictText,

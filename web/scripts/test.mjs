@@ -79,5 +79,24 @@ const h = makeScorer(dataFor(boxOf(far.map((o) => o.path)))).evaluate(far, condi
 console.log(`5. Trenton: ${h.options[0].verdict} - ${h.options[0].verdictText}`);
 ok(h.options[0].verdict === 'unscored', 'a route outside the county is unscored');
 
+// 6. No forecast yet: the risk mixes dry and wet by the chance from past years, so it lies between the two
+const at = nyLocalToDate('2026-12-18T17:30');
+const dryR = scorer.evaluate(trip, conditionsAt(at, 'dry'));
+const wetR = scorer.evaluate(trip, conditionsAt(at, 'precip'));
+const p = meta.wet_climate.by_month[12].evening;
+const mixR = scorer.evaluate(trip, { ...conditionsAt(at, 'dry'), pWet: p, wetWord: 'rain or snow' });
+const want = (1 - p) * dryR.options[0].tripRisk + p * wetR.options[0].tripRisk;
+console.log(`6. No forecast (December evening, ${Math.round(p * 100)}% wet in past years): risk ${mixR.options[0].tripRisk.toFixed(2)} `
+  + `(dry ${dryR.options[0].tripRisk.toFixed(2)}, wet ${wetR.options[0].tripRisk.toFixed(2)}); ${mixR.options[0].details.find((d) => d.startsWith('No forecast'))}`);
+ok(Math.abs(mixR.options[0].tripRisk / want - 1) < 1e-9, 'mixed risk = (1 - p) x dry + p x wet');
+
+// 7. The landing page's story still holds: about the same at noon on a weekday, one route safer on a rainy weekend night
+const { tripExample } = await import('../lib/landing.js');
+const demo = tripExample();
+const verdicts = demo.moments.map((m) => m.options.map((o) => o.verdict).sort().join('/'));
+console.log(`7. Landing example: ${demo.moments.map((m) => `${m.title}: ${m.headline}`).join(' | ')}`);
+ok(verdicts[0] === 'similar/similar', 'landing example: the weekday-noon moment should be "about the same"');
+ok(verdicts[2] === 'riskier/safer', 'landing example: the rainy weekend-night moment should have a safer route');
+
 console.log(failures ? `\n${failures} check(s) failed` : '\nAll checks passed');
 process.exit(failures ? 1 : 0);

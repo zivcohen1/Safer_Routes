@@ -108,11 +108,26 @@ export function makeScorer({ segments, risk, facts, meta }) {
     return { parts, totalM: Math.max(samples.length * STEP, lineLength(path)) };
   }
 
+  // A segment's risk per km in a condition key, or (no forecast yet) in a mix of dry and wet: {dry, wet, p}
+  function rateOf(id, key) {
+    const r = risk.rates[id];
+    if (typeof key === 'string') return r[index[key]];
+    return (1 - key.p) * r[index[key.dry]] + key.p * r[index[key.wet]];
+  }
+
+  // The key to score with: one condition, or, when there is no forecast (cond.pWet = the chance of a wet hour in
+  // that month and time of day in past years), the expected risk: (1 - p) x dry + p x wet
+  function scoringKey(cond) {
+    if (cond.pWet == null) return resolveKey(cond);
+    const dry = resolveKey({ ...cond, weather: 'dry' });
+    const wet = resolveKey({ ...cond, weather: 'precip' });
+    return { key: { dry: dry.key, wet: wet.key, p: cond.pWet }, note: dry.note || wet.note };
+  }
+
   function riskOf(parts, key) {
-    const i = index[key];
     let total = 0;
     const per = parts.map((p) => {
-      const r = risk.rates[p.id][i] * (p.meters / 1000);
+      const r = rateOf(p.id, key) * (p.meters / 1000);
       total += r;
       return { ...p, risk: r };
     });
@@ -162,12 +177,17 @@ export function makeScorer({ segments, risk, facts, meta }) {
       const top = st.reduce((a, b) => (b.risk > a.risk ? b : a));
       out.push(`Highest-risk stretch: ${top.road} in ${top.town}, ${pct(top.risk / total)} of this route's risk in ${top.km.toFixed(1)} km.`);
     }
-    const flipped = resolveKey({ ...cond, weather: cond.weather === 'precip' ? 'dry' : 'precip' }).key;
-    const other = riskOf(parts, flipped).total;
-    if (cond.weather === 'precip' && other > 0) {
-      out.push(`Rain or snow expected: about ${pct(total / other - 1)} more risk on this route than on a dry day.`);
-    } else if (total > 0) {
-      out.push(`Dry roads expected. If it rains, risk on this route rises about ${pct(other / total - 1)}.`);
+    if (cond.pWet != null) {   // no forecast yet: the risk already counts the chance of wet weather from past years
+      const dryT = riskOf(parts, key.dry).total;
+      const wetT = riskOf(parts, key.wet).total;
+      if (dryT > 0) out.push(`No forecast yet, so this counts the ${pct(cond.pWet)} chance of ${cond.wetWord || 'rain'} from past years. If it does rain, risk on this route is about ${pct(wetT / dryT - 1)} higher than on a dry day.`);
+    } else {
+      const other = riskOf(parts, resolveKey({ ...cond, weather: cond.weather === 'precip' ? 'dry' : 'precip' }).key).total;
+      if (cond.weather === 'precip' && other > 0) {
+        out.push(`${cond.wetLabel || 'Rain'} expected: about ${pct(total / other - 1)} more risk on this route than on a dry day.`);
+      } else if (total > 0) {
+        out.push(`Dry roads expected. If it rains, risk on this route rises about ${pct(other / total - 1)}.`);
+      }
     }
     const f = factsOf(parts);
     if (cond.tod === 'late_night' || cond.tod === 'evening' || cond.light !== 'day') {
@@ -188,9 +208,8 @@ export function makeScorer({ segments, risk, facts, meta }) {
 
   // Colored pieces of a route for the map: each studied segment by its own risk level
   function pieces(parts, key) {
-    const i = index[key];
     return parts.map((p) => {
-      const r = risk.rates[p.id][i];
+      const r = rateOf(p.id, key);
       return { path: segs[p.id].coords, level: r <= safeCut ? 'low' : r <= cautionCut ? 'medium' : 'high' };
     });
   }
@@ -266,8 +285,8 @@ export function makeScorer({ segments, risk, facts, meta }) {
   // Keeps the order they come in (Google's order). Adds to each one: its risk and label, and a verdict
   // compared with the other options ("safer" / "similar" / "riskier" / "unscored") with the reasons why.
   function evaluate(options, cond) {
-    const { key, note } = resolveKey(cond);
-    const flipped = resolveKey({ ...cond, weather: cond.weather === 'precip' ? 'dry' : 'precip' }).key;
+    const { key, note } = scoringKey(cond);
+    const flipped = cond.pWet != null ? key.wet : resolveKey({ ...cond, weather: cond.weather === 'precip' ? 'dry' : 'precip' }).key;
     const scored = options.map((o, i) => {
       const m = o.parts ? { parts: o.parts, totalM: o.totalM } : matchPath(o.path);
       const { total, per } = riskOf(m.parts, key);
@@ -285,11 +304,16 @@ export function makeScorer({ segments, risk, facts, meta }) {
         roads, km: totalKm, coverage, riskPerKm, covered,
         tripRisk: covered ? riskPerKm * totalKm : null,   // unknown road counted at the route's own per-km risk
         label: covered ? label(riskPerKm) : 'Not enough data',
-        details: covered ? reasons(m.parts, cond, key, total, per) : [],
+        details: covered ? [
+          ...(coverage < 0.9 ? [`${pct(1 - coverage)} of this route is outside Monmouth County, so not in our crash data. That part is counted at the same risk per km as the rest.`] : []),
+          ...reasons(m.parts, cond, key, total, per),
+        ] : [],
         path: o.path,
         pieces: pieces(m.parts, key),
         _st: stretches(per), _total: total, _facts: factsOf(m.parts),
-        _rainLift: total > 0 ? (cond.weather === 'precip' ? total / other - 1 : other / total - 1) : 0,
+        _rainLift: cond.pWet != null
+          ? (riskOf(m.parts, key.dry).total > 0 ? other / riskOf(m.parts, key.dry).total - 1 : 0)
+          : total > 0 ? (cond.weather === 'precip' ? total / other - 1 : other / total - 1) : 0,
       };
     });
 
@@ -317,7 +341,9 @@ export function makeScorer({ segments, risk, facts, meta }) {
         s.because = [];
       } else if (ok.length === 1) {
         s.verdict = 'only';
-        s.verdictText = 'The only route we can score, so there is nothing to compare it with.';
+        s.verdictText = scored.length === 1
+          ? `Google found only this route, so there is nothing to compare. Risk level right now: ${s.label}.`
+          : 'The only route on roads in our crash data, so there is nothing to compare it with.';
         s.because = [];
       } else if (s === best && oneSafer) {
         const gaps = riskier.map((x) => x.tripRisk / s.tripRisk - 1);
@@ -348,8 +374,10 @@ export function makeScorer({ segments, risk, facts, meta }) {
     let why = [];
     if (!ok.length) {
       headline = 'These routes are mostly outside the roads in our crash data (Monmouth County, NJ), so they are not scored.';
+    } else if (ok.length === 1 && scored.length === 1) {
+      headline = `Google found one route for this trip, so there is nothing to compare. Its risk level right now: ${ok[0].label}.`;
     } else if (ok.length === 1) {
-      headline = `Only ${ok[0].name} is on roads in our crash data, so there is nothing to compare it with.`;
+      headline = `Only ${ok[0].name} is on roads in our crash data (Monmouth County), so there is nothing to compare it with.`;
     } else if (!riskier.length) {
       headline = 'All routes have about the same crash risk (within 5%). Pick the one you like.';
     } else if (oneSafer) {
@@ -364,7 +392,7 @@ export function makeScorer({ segments, risk, facts, meta }) {
     if (ok.length && unscored.length) why.push(`${cap(names(unscored))} ${unscored.length === 1 ? 'is' : 'are'} mostly outside our crash data, so not scored.`);
 
     for (const s of scored) for (const k of Object.keys(s)) if (k.startsWith('_')) delete s[k];
-    return { conditionKey: key, conditionNote: note, hasTimes: scored.every((s) => s.minutes != null), summary: { headline, why }, options: scored };
+    return { conditionKey: typeof key === 'string' ? key : `${key.dry} (${pct(1 - key.p)}) + ${key.wet} (${pct(key.p)})`, conditionNote: note, hasTimes: scored.every((s) => s.minutes != null), summary: { headline, why }, options: scored };
   }
 
   return { evaluate, pilotRoutes, matchPath, resolveKey, riskOf, label };
