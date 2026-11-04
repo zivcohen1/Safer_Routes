@@ -529,7 +529,7 @@ Saturday. The bars and numbers come from `web/data/county/meta.json`.
 | Variable (Vercel → Settings → Environment Variables) | Google APIs | Restrict it to | Seen by |
 |---|---|---|---|
 | `GOOGLE_MAPS_SERVER_KEY` | Routes API | API restriction: Routes API | Only the server |
-| `NEXT_PUBLIC_GOOGLE_MAPS_KEY` | Maps JavaScript API | API restriction: Maps JavaScript API; website restriction: your Vercel address, e.g. `https://your-app.vercel.app/*` | Every visitor's browser (that's normal for map keys, which is why it must be restricted) |
+| `NEXT_PUBLIC_GOOGLE_MAPS_KEY` | Maps JavaScript API | API restriction: Maps JavaScript API; website restriction: your Vercel address, `https://monmouthsaferoutes.vercel.app/*` | Every visitor's browser (that's normal for map keys, which is why it must be restricted) |
 
 - Keys are **never** written in the code or committed to GitHub. They live only in Vercel's environment variables
   (and in a local `.env.local` for development, which `.gitignore` excludes).
@@ -540,6 +540,8 @@ Saturday. The bars and numbers come from `web/data/county/meta.json`.
 - `NWS_USER_AGENT` (optional): the National Weather Service asks every app to identify itself.
 
 **Deploy:** push to GitHub; Vercel builds automatically. Settings: Root Directory `web`, Framework Preset Next.js.
+Live address: **https://monmouthsaferoutes.vercel.app** (Vercel → Settings → Domains). The map key
+`NEXT_PUBLIC_GOOGLE_MAPS_KEY` is optional: without it the app uses the free Esri / OpenStreetMap map, with no wait.
 
 **Run locally:**
 

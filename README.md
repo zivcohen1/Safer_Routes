@@ -10,6 +10,8 @@ built first on a pilot of 16 routes around Monmouth University (196 segments); t
 
 Machine learning class project, Ziv Cohen, Monmouth University.
 
+**Live app: https://monmouthsaferoutes.vercel.app**
+
 **Full explanation of the data, the model and the app: [docs/GUIDE.md](docs/GUIDE.md).**
 
 ## Results (county version, used by the app)
