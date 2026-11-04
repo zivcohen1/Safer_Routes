@@ -4,19 +4,20 @@
 //    other options (safer / about the same / riskier) with the reasons why, plus a one-line summary.
 
 import { NextResponse } from 'next/server';
-import segments from '../../../data/segments.json';
-import risk from '../../../data/risk.json';
-import facts from '../../../data/facts.json';
-import meta from '../../../data/meta.json';
+import { boxOf, countyMeta, dataFor } from '../../../lib/countyData.js';
 import { LABELS, conditionsAt, nyLocalToDate } from '../../../lib/conditions.js';
 import { forecastAt } from '../../../lib/forecast.js';
 import { googleRoutes } from '../../../lib/google.js';
 import { makeScorer } from '../../../lib/score.js';
+import { decodePolyline } from '../../../lib/geo.js';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const scorer = makeScorer({ segments, risk, facts, meta });
+const meta = countyMeta();
+// The study routes (used without a Google key) are scored like Google's: matched to the county segments
+const studyScorer = makeScorer(dataFor(boxOf(Object.values(meta.pilot_routes).map((r) => decodeStudy(r)))));
+function decodeStudy(r) { return decodePolyline(r.path); }
 const norm = (t) => String(t || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 
 // A typed name that is one of the 4 pilot places -> its exact point; anything else is sent to Google as typed
@@ -63,7 +64,7 @@ export async function POST(request) {
           : 'Searching any address needs the Google key (GOOGLE_MAPS_SERVER_KEY). Without it, try Monmouth University, Johnny Mac\'s, The Bluffs or Target.',
       }, { status: 400 });
     }
-    options = scorer.pilotRoutes(origin.key, destination.key);
+    options = studyScorer.pilotRoutes(origin.key, destination.key);
     if (!options.length) {
       return NextResponse.json({ error: 'Without Google, the app knows the pilot trips: Monmouth University to and from Johnny Mac\'s, The Bluffs and Target.' }, { status: 400 });
     }
@@ -80,6 +81,8 @@ export async function POST(request) {
   }
   const cond = conditionsAt(when, wet ? 'precip' : 'dry');
 
+  // score with the county segments around these routes (only the map tiles they touch are loaded)
+  const scorer = makeScorer(dataFor(boxOf(options.map((o) => o.path))));
   const result = scorer.evaluate(options, cond);
   if (result.conditionNote) notes.push(result.conditionNote);
   return NextResponse.json({

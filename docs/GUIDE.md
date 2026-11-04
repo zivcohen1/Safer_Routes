@@ -4,8 +4,13 @@ This guide explains everything in the project: the data, each script, the model 
 how the app gets routes, maps and weather, and what to improve next. It is written so you can read it once,
 understand it, and teach it to someone else.
 
-Every number below comes from the final run (`Safer_Routes_script_output.txt`, `check_fit_output.txt`,
-`model_comparison.csv`).
+**Two versions.** Sections 1–13 explain the method on the **pilot**: 16 study routes around Monmouth University
+(196 segments). Section 14 is the **county version**, the same method for every street in Monmouth County
+(37,680 segments), with cross-validation by year. **The app now runs on the county version.** Read the pilot first
+(it is small enough to follow by hand), then section 14 for what changed and why.
+
+Pilot numbers come from the pilot's final run (`Safer_Routes_script_output.txt`, `check_fit_output.txt`,
+`model_comparison.csv`). County numbers come from `county/WORKLOG.md` and `county/data/train_log.txt`.
 
 **Contents**
 
@@ -22,6 +27,7 @@ Every number below comes from the final run (`Safer_Routes_script_output.txt`, `
 11. [What to improve next](#11-what-to-improve-next)
 12. [Glossary](#12-glossary)
 13. [Where everything is](#13-where-everything-is)
+14. [The county version: every street in Monmouth County](#14-the-county-version-every-street-in-monmouth-county)
 
 ---
 
@@ -416,7 +422,7 @@ in 29 of 32 conditions.
 - Pages: `/` the landing page, `/plan` the trip planner. One server route: `/api/plan`.
 
 ```
-web/app/page.js              landing page (numbers and drawings computed from web/data at build time)
+web/app/page.js              landing page (numbers and drawings computed from web/data/county at build time)
 web/app/plan/page.js         the planner: search panel, route list, map
 web/app/api/plan/route.js    the server endpoint: routes + forecast + scoring
 web/lib/google.js            Google Routes API call
@@ -425,8 +431,11 @@ web/lib/conditions.js        sun position, time of day, weekday/weekend -> the c
 web/lib/score.js             match routes to segments, add up risk, Safer/Riskier verdicts and reasons
 web/lib/geo.js               distances, polyline decoding, sampling a line every 10 m
 web/lib/landing.js           numbers and drawings for the landing page
+web/lib/countyData.js        loads the county model's map tiles around a trip (section 14)
 web/components/RouteMap.js   the map (Google Maps, or Esri satellite / OpenStreetMap)
-web/data/*.json              the model's numbers (from export_for_app.py)
+web/data/county/             the county model's numbers (from county/08_export_for_app.py): meta.json,
+                             overview.json and 384 map tiles
+web/data/*.json              the pilot model's numbers (from export_for_app.py); no longer used by the app
 web/scripts/test.mjs         npm test: the app's checks
 ```
 
@@ -449,7 +458,8 @@ The browser sends `{ from, to, departure, weather }`. The server then:
 4. **Condition.** Light from the **sun's position** at the middle of the trip (departure + 8 minutes), using the
    same NOAA formula as the training data; time of day; weekday (Mon–Fri) or weekend (Sat–Sun). This gives one of
    the 32 conditions, for example `dark|precip|late_night|weekend`.
-5. **Matching each Google route to the segments.** Google's route line is decoded and a point is placed every
+5. **Matching each Google route to the segments.** The server loads the county map tiles around the routes
+   (`lib/countyData.js`), usually a few thousand segments. Google's route line is decoded and a point is placed every
    10 m. Each point is matched to the nearest segment within 20 m; on one-way segments, the direction of travel
    must match (so the wrong side of a divided road is ignored). Brief touches at intersections are dropped.
    **Coverage** = share of the route's length on known segments. Below 60%, the route is "not scored".
@@ -458,7 +468,7 @@ The browser sends `{ from, to, departure, weather }`. The server then:
    - **Safer**: the lowest, at least 5% below every other route.
    - **About as safe**: within 5% of the lowest.
    - **Riskier**: more than 5% above the lowest. It says how much and what it costs in time.
-   - **No crash data**: less than 60% of the route is on studied roads.
+   - **No crash data**: less than 60% of the route is on Monmouth County roads.
 8. **Reasons ("because ...")**, comparing two routes:
    - the road stretch whose risk differs most between them ("It avoids Monmouth Road in Ocean, which carries 49%
      of the Monmouth Rd route's risk");
@@ -486,20 +496,22 @@ The answer goes back to the browser with the routes' lines, the colored pieces f
 
 ### 7.4 The landing page
 
-`/` explains the project. It runs the real model at build time on one trip (Monmouth University → Johnny Mac's)
-at three moments, so the example shows real outputs, not mock-ups. The bars and numbers come from `web/data`
-and the final run's results.
+`/` explains the project. It runs the real county model at build time on one trip (Johnny Mac's → Monmouth
+University, two of its routes) at three moments, so the example shows real outputs, not mock-ups: Norwood Ave is
+safer at noon in the rain, the two are about the same on a dry morning, Monmouth Rd is safer at 1:30 am on a
+Saturday. The bars and numbers come from `web/data/county/meta.json`.
 
 ### 7.5 Tests (`npm test`)
 
 `web/scripts/test.mjs` checks that:
 
-1. the app's risk for each study route equals `route_risk.csv` in every condition (largest difference 0.0006%);
-2. feeding each study route's own line through the matcher finds over 90% of its segments;
+1. the app's risk for each study route agrees with the county export (`county/08_export_for_app.py`) in every
+   condition (largest difference 1.3%; both match the route line to the county segments, slightly differently);
+2. each study route's line matches county segments for over 75% of its length;
 3. times turn into the right conditions (for example Friday 11:30 pm counts as weekday late night);
-4. a study trip gets exactly one Safer route, and every Riskier route has reasons;
+4. a study trip gets at most one Safer route, and every Riskier route has reasons;
 5. Google-style options keep Google's order and are matched to segments;
-6. a route outside the area is "not scored".
+6. a route outside the county (Trenton) is "not scored".
 
 ---
 
@@ -531,17 +543,19 @@ npm test
 npm run dev      # http://localhost:3000
 ```
 
-**Refresh the app's numbers after retraining:**
-`python build_model_table.py && python train_models.py && python export_for_app.py`, then commit `web/data`.
+**Refresh the app's numbers after retraining (county version):** run `county/06_build_model_table.py`,
+`07_train_models.py` and `08_export_for_app.py <repo>/web/data/county <repo>/routes.geojson` (see
+`county/WORKLOG.md`), then commit `web/data/county`.
 
 ---
 
 ## 9. Assumptions and limits
 
-- **Area:** only the 196 segments around Monmouth University are scored. Routes elsewhere show "No crash data".
-- **Traffic:** 22 of 196 segments use a typical value for their road type, not a count. Three counts are from 2019.
-  Deal Lake Dr (part of NJ 71) uses the NJ 71 count on Main St; Ocean Ave uses the Ocean Blvd count. The hourly
-  split of daily traffic is a typical pattern, not a measured one.
+- **Area:** every drivable street in Monmouth County (county version). Routes outside the county show "No crash data".
+- **Traffic (county):** 6,625 of 37,680 segments have a count on their own road; the rest are estimated from lanes and
+  road type, and residential streets get 1,000 cars a day. The **Garden State Parkway** has no public mainline count,
+  so its traffic is estimated and its risk per car is probably too high. The hourly split of daily traffic is a
+  typical pattern, not a measured one. (Pilot: 22 of 196 segments used a typical value.)
 - **Weather:** one location (Monmouth University) represents the whole area; wet = any measurable rain or snow
   in the hour.
 - **Light:** from the sun, so street lighting is not part of the condition (it is in a past-crash feature).
@@ -554,7 +568,9 @@ npm run dev      # http://localhost:3000
 
 ## 10. Questions people ask
 
-**Is 67% on the test good? I'm used to 90% training and 87% test.**
+**Is 67% on the test good? I'm used to 90% training and 87% test.** (Pilot numbers. The county model gets **74%**
+against a ceiling of 78%, with 76.5% on training data, see section 14.)
+
 Those numbers come from classification accuracy on problems where the answer is fully knowable. Crashes are rare
 and largely random: 95% of rows have zero crashes, and whether a crash happens on a given block in a given hour
 is partly luck. We measured how high any model could possibly go: if we knew every segment's true risk exactly
@@ -587,12 +603,20 @@ When two routes are within 5% of each other, the model's numbers are too close t
 pretending.
 
 **Why test on one year only?**
-2025 is the newest complete year, and keeping it unseen until the end is the cleanest test. A rolling test over
-several years is on the improvement list.
+2025 is the newest complete year, and keeping it unseen until the end is the cleanest test. The county version
+adds cross-validation by year for choosing the model (2022, 2023 and 2024 each checked once), and still tests once
+on 2025.
+
+**Do we need cross-validation?**
+Yes, but the time-aware kind. Normal k-fold shuffles years, so the model would learn from 2024 to "predict" 2022.
+Forward-chaining (learn the years before, check the next one) keeps the future out of training. See section 14.
 
 ---
 
 ## 11. What to improve next
+
+**Status, November 2026:** Phase 2 below (all of Monmouth County) is done, with cross-validation by year, more road
+features (intersections, signals, curviness per segment) and map tiles for the app. See section 14.
 
 ### Is the project complete?
 
@@ -686,4 +710,95 @@ Phase 2 needs to work on roads with few crashes. Then expand to the county in st
 | `Safer_Routes_script_output.txt` | Full output of the final run |
 | `check_fit_output.txt` | Training vs test checks |
 | `web/` | The app (section 7) |
+| `county/` | The county pipeline, steps 1–8, and `county/WORKLOG.md`, the log of every step (section 14) |
 | `docs/GUIDE.md` | This guide |
+
+---
+
+## 14. The county version: every street in Monmouth County
+
+**Why.** In the pilot, a Google route that left the 16 study routes for even a few blocks was partly "not in our
+data". The county version puts a scored segment under **every drivable street in Monmouth County**, so any route
+Google suggests inside the county is scored block by block. It also gives the model 260 times more rows to learn from.
+
+The code is in `county/` (scripts `01_` to `08_`), and `county/WORKLOG.md` records every step, number and decision.
+The method is the pilot's (sections 4–6); this section explains only what changed.
+
+### 14.1 What is the same, what is new
+
+| Step | Same as the pilot | New for the county, and why |
+|---|---|---|
+| 1. Clean | 28 columns, codes into words, dates and times | **Missing police reports found automatically** in all 53 towns: a town-year is flagged if its share of county crashes is below 60% of its usual share, or if it comes before a lasting 1.8× jump. It finds every gap we found by hand in the pilot. 40 town-years (3,267 crashes, 2.9%) left out. |
+| 2. Geocode | Milepost and intersection methods | Intersections matched **within the same town** ("Main St & Broad St" exists in several towns); the check uses each town's own area. 94.7% of crashes located, 12 m median error. |
+| 3. Segments | ~200 m pieces | **Every drivable street** from the OpenStreetMap file of New Jersey, not 16 routes: 37,680 segments, 6,570 km. Sections between intersections are chained along the same road, then cut. |
+| 4. Attach | Within 50 m, same street or route number | Route numbers compared as numbers (and the NJDOT road code); 80 m on wide highways for route-number matches; ramp crashes attach to the interchange's ramp. **95.4%** attached. |
+| 5. Traffic | Nearest count on the same road within 2 km | 759 TCDS stations; the station's road is set by the segment it stands on. **Each side of a divided road gets half the count** (the pilot gave each side the full two-way count). Roads without a count: lanes × the county's typical count per lane for that road type. |
+| 6. Table | 32 conditions, severity weights, vehicle-km, past crashes from earlier years | 6,660,160 rows. More road features: intersections, signals and curviness per segment, divided or not. |
+| 7. Models | Poisson-type models scored by Poisson deviance, test once on 2025 | **Cross-validation by year** to choose; zero subsampling to train fast; KNN dropped. |
+| 8. Export | Risk per km for every segment and condition | **384 map tiles** instead of one file, so a trip loads only the ~2 km around it. |
+
+### 14.2 Cross-validation by year (the class method, made time-aware)
+
+In class, k-fold cross-validation splits the rows at random into k parts and checks on each part once. With years
+that would be a leak: the model could learn from 2024 to "predict" 2022. So the folds move forward in time:
+
+```
+fold 1:  learn 2020 2021            check 2022
+fold 2:  learn 2020 2021 2022       check 2023
+fold 3:  learn 2020 2021 2022 2023  check 2024
+then:    refit on 2020-2024, test ONCE on 2025
+```
+
+Each setting of each model gets the **average** of its three checks; the best average picks the settings and the
+model. This is steadier than the pilot's single tuning year: one unusual year can no longer decide the winner.
+
+### 14.3 Results
+
+| Model | CV deviance (avg of 3 folds) | 2025 test deviance | vs baseline | Ranking 2025 |
+|---|---|---|---|---|
+| **XGBoost, depth 6 (chosen)** | **0.0839** | **0.0959** | **19% less error** | 74.3% |
+| Gradient boosting | 0.0843 | 0.0959 | 19% | 75.2% |
+| Random forest | 0.0854 | 0.0974 | 18% | 72.6% |
+| Poisson regression | 0.0900 | 0.1016 | 15% | 62.3% |
+| Baseline (rate per condition) | 0.1104 | 0.1189 | | 50.9% |
+
+- XGBoost had the best cross-validation score, so it was chosen before 2025 was looked at. Gradient boosting tied
+  it on 2025; we keep the cross-validation choice.
+- **Overfitting almost gone:** ranking 76.5% on training data vs 74.3% on 2025 (pilot: 80% vs 67%). With 37,680
+  segments the model cannot memorize individual roads.
+- **Ceiling:** with perfect knowledge of every segment's risk, one year of random crashes allows only about
+  **77.8%** ranking. The county model reaches 74.3%: about 87% of the way from a coin flip to perfect.
+- Deviance values are per row and much smaller than the pilot's because 99% of county rows have no crash.
+  Compare models within one table, not across the pilot and the county.
+- Strongest features: traffic (log AADT), past crashes on the segment, segment length, weather.
+
+### 14.4 What changed for the study trips, and why
+
+| Trip | Pilot | County |
+|---|---|---|
+| Monmouth → Johnny Mac's | Norwood Ave (T5A), 32 of 32 | **Monmouth Rd (T5B), 32 of 32** |
+| Target → Monmouth | Route 36 (T4A), 29 of 32 | **Parker Rd (T4B), 32 of 32** |
+| Johnny Mac's → Monmouth | Corlies + Norwood (T6B), 27 of 32 | **depends on the moment**: Monmouth Rd (T6C) in 20, mostly dark and dry; T6B in 12, mostly daylight rain |
+| Monmouth → Target | Palmer Ave (T3B), 32 of 32 | T3B when dry (20), Cedar Ave (T3A) in rain (12) |
+| Bluffs trips | T1B, T2B | unchanged |
+
+Two reasons:
+
+1. **The divided-road fix.** Norwood Ave in Deal and Route 36 by Target are divided roads. The pilot gave each side
+   the full two-way count (Route 36: 60,884 cars a day), so they looked twice as busy, and about half as risky per car,
+   as they are. Now each side gets half (Route 36: 30,442).
+2. **Learning from the whole county.** A few crashes on one stretch move its prediction less, because the model
+   knows what thousands of similar roads do.
+
+**"Busy isn't dangerous" still holds.** Route 36 by Target: 84 crashes per km (2019–2024), risk 2.38 per km. Parker
+Road: 6 crashes per km, risk 3.15 per km. Fourteen times the crashes, lower risk per car, because it carries about
+eight times the traffic. The Route 36 option back from Target now loses because it also uses Monmouth Road in
+West Long Branch (risk 5.28 per km).
+
+### 14.5 Limits of the county version
+
+- The **Garden State Parkway** has no public mainline traffic count, so its traffic is estimated from its lanes,
+  probably too low, which makes its risk per car probably too high.
+- 82% of segments (mostly residential streets) have estimated traffic. They hold 42% of the training crashes.
+- 2025 reports may still be arriving at NJDOT; town-years with gaps are left out of the test.
+- Outside Monmouth County the app says "No crash data". The same eight steps work for any New Jersey county.

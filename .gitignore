@@ -39,3 +39,7 @@ desktop.ini
 
 # screenshots and files from Claude, not part of the project
 Claude outputs/
+
+# ---- County pipeline: big inputs and outputs stay on the computer ----
+county/Raw/
+county/data/

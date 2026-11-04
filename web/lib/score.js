@@ -6,7 +6,7 @@
 // (Safe / Caution / Dangerous, same cutoffs as train_models.py); risk per trip decides the safest option.
 
 import { conditionKey } from './conditions.js';
-import { angleDiff, densify, heading, lineLength, makeProjector, pointToSegment } from './geo.js';
+import { angleDiff, decodePolyline, densify, heading, lineLength, makeProjector, pointToSegment } from './geo.js';
 
 const STEP = 10;            // meters between sample points on a route
 const MAX_OFF = 20;         // a route point within 20 m of a segment is on that segment
@@ -21,7 +21,7 @@ export function makeScorer({ segments, risk, facts, meta }) {
   // A one-way segment's shape is not always stored in the driving direction; the study routes say which
   // way traffic goes on it (every route drives a one-way segment the same way).
   const drivenReversed = {};
-  for (const r of Object.values(meta.pilot_routes)) for (const [sid, rev] of r.segments) drivenReversed[sid] = rev;
+  for (const r of Object.values(meta.pilot_routes)) for (const [sid, rev] of r.segments || []) drivenReversed[sid] = rev;
   const segs = {};
   for (const s of segments) {
     const xy = s.coords.map(project);
@@ -31,6 +31,27 @@ export function makeScorer({ segments, risk, facts, meta }) {
     segs[s.id] = { ...s, edges };
   }
   const segList = Object.values(segs);
+  // A grid of 50 m cells -> the segment edges that pass through them, so matching a route only looks nearby
+  const CELL = 50;
+  const grid = new Map();
+  const cellKey = (cx, cy) => `${cx},${cy}`;
+  for (const s of segList) {
+    for (const e of s.edges) {
+      const x0 = Math.floor(Math.min(e.a[0], e.b[0]) / CELL); const x1 = Math.floor(Math.max(e.a[0], e.b[0]) / CELL);
+      const y0 = Math.floor(Math.min(e.a[1], e.b[1]) / CELL); const y1 = Math.floor(Math.max(e.a[1], e.b[1]) / CELL);
+      for (let cx = x0; cx <= x1; cx += 1) for (let cy = y0; cy <= y1; cy += 1) {
+        const k = cellKey(cx, cy);
+        if (!grid.has(k)) grid.set(k, []);
+        grid.get(k).push([s, e]);
+      }
+    }
+  }
+  const nearby = (xy) => {
+    const cx = Math.floor(xy[0] / CELL); const cy = Math.floor(xy[1] / CELL);
+    const out = [];
+    for (let dx = -1; dx <= 1; dx += 1) for (let dy = -1; dy <= 1; dy += 1) { const c = grid.get(cellKey(cx + dx, cy + dy)); if (c) out.push(...c); }
+    return out;
+  };
   const { safe_up_to: safeCut, caution_up_to: cautionCut } = meta.label_cutoffs;
 
   function resolveKey(cond) {
@@ -54,6 +75,7 @@ export function makeScorer({ segments, risk, facts, meta }) {
     return Object.entries(meta.pilot_routes)
       .filter(([, r]) => r.from === from && r.to === to)
       .map(([id, r]) => {
+        if (r.path) return { id, source: 'study route', path: decodePolyline(r.path), totalM: r.km * 1000 };   // county data: matched like Google
         const path = [];
         for (const [sid, rev] of r.segments) {
           const pts = rev ? [...segs[sid].coords].reverse() : segs[sid].coords;
@@ -71,12 +93,10 @@ export function makeScorer({ segments, risk, facts, meta }) {
     const order = [];
     for (const p of samples) {
       let best = null;
-      for (const s of segList) {
-        for (const e of s.edges) {
-          if (s.oneway && angleDiff(p.heading, e.heading) > 90) continue;   // wrong side of a divided road
-          const d = pointToSegment(p.xy, e.a, e.b);
-          if (d <= MAX_OFF && (!best || d < best.d)) best = { d, id: s.id };
-        }
+      for (const [s, e] of nearby(p.xy)) {
+        if (s.oneway && angleDiff(p.heading, e.heading) > 90) continue;   // wrong side of a divided road
+        const d = pointToSegment(p.xy, e.a, e.b);
+        if (d <= MAX_OFF && (!best || d < best.d)) best = { d, id: s.id };
       }
       if (!best) continue;
       if (!hits.has(best.id)) { hits.set(best.id, 0); order.push(best.id); }
@@ -293,7 +313,7 @@ export function makeScorer({ segments, risk, facts, meta }) {
       s.minutesVsSafest = s.minutes != null && best?.minutes != null && s !== best ? s.minutes - best.minutes : null;
       if (!s.covered) {
         s.verdict = 'unscored';
-        s.verdictText = `Not scored: only ${pct(s.coverage)} of this route is on roads in our crash data (the pilot area).`;
+        s.verdictText = `Not scored: only ${pct(s.coverage)} of this route is on roads in our crash data (Monmouth County).`;
         s.because = [];
       } else if (ok.length === 1) {
         s.verdict = 'only';
@@ -327,7 +347,7 @@ export function makeScorer({ segments, risk, facts, meta }) {
     let headline;
     let why = [];
     if (!ok.length) {
-      headline = 'These routes are mostly outside the roads in our crash data (the pilot area around Monmouth University), so they are not scored.';
+      headline = 'These routes are mostly outside the roads in our crash data (Monmouth County, NJ), so they are not scored.';
     } else if (ok.length === 1) {
       headline = `Only ${ok[0].name} is on roads in our crash data, so there is nothing to compare it with.`;
     } else if (!riskier.length) {

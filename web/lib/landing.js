@@ -1,46 +1,34 @@
-// Numbers and drawings for the landing page, computed when the site is built (server side) from the same data
-// the app uses, so the page never shows a number the model didn't produce.
+// Numbers and drawings for the landing page, computed when the site is built (server side) from the same county data
+// the app uses (web/data/county), so the page never shows a number the model didn't produce.
 
-import segments from '../data/segments.json';
-import risk from '../data/risk.json';
-import facts from '../data/facts.json';
-import meta from '../data/meta.json';
+import fs from 'node:fs';
+import path from 'node:path';
 import { conditionsAt, nyLocalToDate, LABELS } from './conditions.js';
+import { boxOf, countyMeta, dataFor } from './countyData.js';
+import { decodePolyline } from './geo.js';
 import { makeScorer } from './score.js';
 
-const scorer = makeScorer({ segments, risk, facts, meta });
+const meta = countyMeta();
+const overview = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', 'county', 'overview.json'), 'utf8'));
 
-// Model results on the unseen test year 2025 (model_comparison.csv from train_models.py, final run).
-// Poisson deviance: lower is better. The random forest was chosen on 2024, before 2025 was looked at.
-export const MODEL_RESULTS = [
-  { name: 'Random forest', test: 0.3690, chosen: true },
-  { name: 'XGBoost', test: 0.3635 },
-  { name: 'Poisson regression', test: 0.3883 },
-  { name: 'Gradient boosting', test: 0.3914 },
-  { name: 'KNN', test: 0.4487 },
-  { name: 'Baseline (condition average)', test: 0.4311, baseline: true },
-];
-
-// From check_fit_output.txt: share of segment pairs put in the right order (training vs unseen 2025),
-// and what a model that knew every segment's true risk would reach on one year of random crashes.
-export const RANKING = { train: 80.2, test: 66.6, ceiling: 74 };
-
+export const MODEL = meta.model;
+export const MODEL_RESULTS = meta.model.comparison.map((m) => ({
+  name: m.name, test: m.test, chosen: m.name === meta.model.name, baseline: m.name.startsWith('Condition average'),
+}));
+export const RANKING = { train: meta.model.train_ranking * 100, test: meta.model.test_ranking * 100, ceiling: meta.model.ceiling_ranking * 100 };
+// located / placed: from step 2 (crashes_geocoded.csv: 64,151 came with coordinates, 40,891 were placed from mileposts
+// and intersections, 5,892 could not be placed); rows: step 6 (model_table.parquet)
 export const STATS = {
-  crashes: 18917, routeCrashes: 2436, years: '2019–2025', towns: 8, segments: segments.length, routes: 16,
-  trips: 6, conditions: risk.conditions.length, rows: 30304, roadKm: 38.5, geocoded: 97, geocodeErrorM: 10,
-  trafficCounts: 20,
+  ...meta.stats, years: '2019–2025', conditions: meta.conditions.length, rows: 6660160, located: 105042, placed: 40891, geocodeErrorM: 12,
 };
-
 export const CONDITION_RATES = meta.condition_effects_2020_2024;   // crashes per million vehicle-km, 2020–2024
-
-export const TOWNS = ['West Long Branch', 'Long Branch', 'Eatontown', 'Oceanport', 'Ocean Township', 'Deal', 'Allenhurst',
-  'Asbury Park'];
+export const BUSY = meta.nj36.busy;
 
 // ---- drawing: lat/lon -> SVG coordinates ----
 function projector(bounds, width, aspect = null) {
   let { minLat, maxLat, minLon, maxLon } = bounds;
   const k = Math.cos(((minLat + maxLat) / 2) * Math.PI / 180);
-  if (aspect) {   // widen or heighten the box (around its center) to exactly width:height = aspect
+  if (aspect) {
     const w0 = (maxLon - minLon) * k;
     const h0 = maxLat - minLat;
     if (w0 / h0 < aspect) { const extra = (h0 * aspect - w0) / k / 2; minLon -= extra; maxLon += extra; }
@@ -49,38 +37,48 @@ function projector(bounds, width, aspect = null) {
   const w = (maxLon - minLon) * k;
   const h = maxLat - minLat;
   const scale = width / w;
-  return { width, height: h * scale, xy: ([lat, lon]) => [(lon - minLon) * k * scale, (maxLat - lat) * scale] };
+  const inBox = ([lat, lon]) => lat >= minLat && lat <= maxLat && lon >= minLon && lon <= maxLon;
+  return { width, height: h * scale, inBox, xy: ([lat, lon]) => [(lon - minLon) * k * scale, (maxLat - lat) * scale] };
 }
-
 const pathD = (pts, xy) => pts.map((p, i) => { const [x, y] = xy(p); return `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`; }).join('');
+// a light version for background streets: whole pixels, points closer than 2 px to the last one dropped
+const lightD = (pts, xy) => {
+  const out = [];
+  let last = null;
+  pts.forEach((p, i) => {
+    const [x, y] = xy(p).map(Math.round);
+    if (i > 0 && i < pts.length - 1 && last && Math.abs(x - last[0]) + Math.abs(y - last[1]) < 2) return;
+    if (last && x === last[0] && y === last[1]) return;
+    out.push(`${out.length ? 'L' : 'M'}${x} ${y}`);
+    last = [x, y];
+  });
+  return out.length > 1 ? out.join('') : '';
+};
+const pad = (b, dLat, dLon) => ({ minLat: b.minLat - dLat, maxLat: b.maxLat + dLat, minLon: b.minLon - dLon, maxLon: b.maxLon + dLon });
 
-function boundsOf(points, padLat, padLon) {
-  const lats = points.map((p) => p[0]);
-  const lons = points.map((p) => p[1]);
-  return { minLat: Math.min(...lats) - padLat, maxLat: Math.max(...lats) + padLat, minLon: Math.min(...lons) - padLon, maxLon: Math.max(...lons) + padLon };
-}
-
-// The whole pilot road network (every segment), with the four places
-export function networkDrawing(width = 600) {
-  const all = segments.flatMap((s) => s.coords);
-  const proj = projector(boundsOf(all, 0.004, 0.006), width);
-  const roads = segments.filter((s) => s.highway !== 'service').map((s) => ({ d: pathD(s.coords, proj.xy), main: ['trunk', 'primary', 'secondary'].includes(s.highway) }));
+// Monmouth County: its outline and main roads, with the four study places
+export function networkDrawing(width = 560) {
+  const proj = projector(pad(boxOf([overview.outline]), 0.01, 0.01), width);
   const places = Object.entries(meta.places).map(([key, p]) => { const [x, y] = proj.xy([p.lat, p.lon]); return { key, name: p.name, x, y }; });
-  return { width: proj.width, height: proj.height, roads, places };
+  return {
+    width: proj.width, height: proj.height, outline: `${pathD(overview.outline, proj.xy)}Z`,
+    roads: overview.roads.map((r) => pathD(r, proj.xy)), places,
+  };
 }
 
-// ---- the interactive example: Monmouth University -> Johnny Mac's at different moments ----
-const DESCRIPTIONS = { T5A: 'via Norwood Ave', T5B: 'via Monmouth Rd' };
+// ---- the interactive example: Johnny Mac's -> Monmouth University at different moments ----
+// Two of the trip's study routes, about the same length. With the county model the safer one changes with the moment:
+// Norwood Avenue in the rain by day, Monmouth Road late at night (see data/study_routes_county_model.csv).
+const DEMO = { from: 'JOHNNY_MACS', to: 'CAMPUS', routes: { T6B: 'via Norwood Ave', T6C: 'via Monmouth Rd' } };
 export const PHONE_MAP_ASPECT = 296 / 470;
 const MOMENTS = [
-  { key: 'noon', title: 'Tuesday, noon', at: '2026-11-10T12:00', weather: 'dry' },
-  { key: 'rain', title: 'Wednesday, 5:30 pm', at: '2026-11-11T17:30', weather: 'precip' },
+  { key: 'rain', title: 'Tuesday, noon', at: '2026-11-10T12:00', weather: 'precip' },
+  { key: 'morning', title: 'Thursday, 9 am', at: '2026-11-12T09:00', weather: 'dry' },
   { key: 'late', title: 'Saturday, 1:30 am', at: '2026-11-14T01:30', weather: 'dry' },
 ];
 
-// Where the "Safer" / "Riskier" bubble goes: middle part of the route, farthest from the other route
-function bubbleSpot(path, other, xy) {
-  const pts = path.map(xy);
+function bubbleSpot(pathPts, other, xy) {
+  const pts = pathPts.map(xy);
   const oth = other.map(xy);
   let best = null;
   for (let i = Math.floor(pts.length * 0.3); i < Math.ceil(pts.length * 0.7); i += 1) {
@@ -96,20 +94,19 @@ function bubbleSpot(path, other, xy) {
 }
 
 export function tripExample() {
-  const routes = scorer.pilotRoutes('CAMPUS', 'JOHNNY_MACS').map((o) => ({ ...o, description: DESCRIPTIONS[o.id] }));
-  const allPts = routes.flatMap((r) => r.path);
-  // The phone's map area is 296 x 470 px (see .phoneMap); the bottom sheet covers the last ~4%, so pad the south more
-  const box = boundsOf(allPts, 0.004, 0.006);
-  box.minLat -= 0.004;
-  const proj = projector(box, 360, PHONE_MAP_ASPECT);
-  const network = segments.filter((s) => s.highway !== 'service').map((s) => pathD(s.coords, proj.xy));
+  const paths = Object.keys(DEMO.routes).map((id) => decodePolyline(meta.pilot_routes[id].path));
+  const data = dataFor(boxOf(paths));
+  const scorer = makeScorer(data);
+  const routes = scorer.pilotRoutes(DEMO.from, DEMO.to).filter((o) => DEMO.routes[o.id]).map((o) => ({ ...o, description: DEMO.routes[o.id] }));
+  const box = boxOf(routes.map((r) => r.path));
+  const proj = projector({ ...pad(box, 0.004, 0.006), minLat: box.minLat - 0.008 }, 360, PHONE_MAP_ASPECT);
+  // the streets around the trip, for the map background (only those inside the drawn box)
+  // (joined into one path: thousands of streets as separate elements would make the page heavy)
+  const network = [data.segments.filter((s) => s.coords.some(proj.inBox)).map((s) => lightD(s.coords, proj.xy)).join('')];
   const shapes = Object.fromEntries(routes.map((r) => [r.id, pathD(r.path, proj.xy)]));
-  const bubbles = Object.fromEntries(routes.map((r) => {
-    const other = routes.find((x) => x.id !== r.id);
-    return [r.id, bubbleSpot(r.path, other.path, proj.xy)];
-  }));
-  const ends = { from: proj.xy([meta.places.CAMPUS.lat, meta.places.CAMPUS.lon]), to: proj.xy([meta.places.JOHNNY_MACS.lat, meta.places.JOHNNY_MACS.lon]) };
-
+  const bubbles = Object.fromEntries(routes.map((r) => [r.id, bubbleSpot(r.path, routes.find((x) => x.id !== r.id).path, proj.xy)]));
+  const end = (key) => ({ name: meta.places[key].name, xy: proj.xy([meta.places[key].lat, meta.places[key].lon]) });
+  const ends = { from: end(DEMO.from).xy, to: end(DEMO.to).xy, fromName: end(DEMO.from).name, toName: end(DEMO.to).name };
   const moments = MOMENTS.map((m) => {
     const cond = conditionsAt(nyLocalToDate(m.at), m.weather);
     const r = scorer.evaluate(routes, cond);
@@ -126,7 +123,3 @@ export function tripExample() {
   });
   return { width: proj.width, height: proj.height, network, shapes, bubbles, ends, moments };
 }
-
-// The NJ 36 story: crashes per km on the T4A (Route 36) and T4B (Parker Rd) options, 2019–2024 complete town-years
-// (crashes_on_segments.csv, use = True), and route_risk.csv for the safest option per condition
-export const NJ36 = { rawPerKmNJ36: 97, rawPerKmParker: 16, carsPerDay: 60884, safestIn: 29, of: 32 };

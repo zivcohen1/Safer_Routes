@@ -16,7 +16,7 @@ const VERDICT = {
 };
 
 export default function TripDemo({ data }) {
-  const [moment, setMoment] = useState(data.moments[1].key);
+  const [moment, setMoment] = useState(data.moments[0].key);
   const m = data.moments.find((x) => x.key === moment);
   const best = m.options.find((o) => o.verdict === 'safer') || m.options[0];
   const [pick, setPick] = useState(null);
@@ -43,8 +43,10 @@ export default function TripDemo({ data }) {
             <div className={s.phoneMap}>
               <svg viewBox={`0 0 ${data.width} ${data.height}`} preserveAspectRatio="xMidYMid slice" aria-hidden>
                 <rect width={data.width} height={data.height} fill="#f2efe9" />
-                {data.network.map((d, i) => <path key={i} d={d} stroke="#ffffff" strokeWidth="5" fill="none" strokeLinecap="round" />)}
-                {data.network.map((d, i) => <path key={`n${i}`} d={d} stroke="#d9d4cb" strokeWidth="1.4" fill="none" strokeLinecap="round" />)}
+                {/* the streets: one path, drawn twice (white casing, then a thin grey line) without repeating its data */}
+                <defs>{data.network.map((d, i) => <path key={i} id={`demo-net-${i}`} d={d} fill="none" strokeLinecap="round" strokeLinejoin="round" />)}</defs>
+                {data.network.map((d, i) => <use key={i} href={`#demo-net-${i}`} stroke="#ffffff" strokeWidth="5" />)}
+                {data.network.map((d, i) => <use key={`n${i}`} href={`#demo-net-${i}`} stroke="#d9d4cb" strokeWidth="1.4" />)}
                 {others.map((o) => (
                   <g key={o.id} onClick={() => setPick(o.id)} style={{ cursor: 'pointer' }}>
                     <path d={data.shapes[o.id]} stroke="#7d94d6" strokeWidth="9" fill="none" strokeLinecap="round" strokeLinejoin="round" />
@@ -74,8 +76,8 @@ export default function TripDemo({ data }) {
                   </button>
                 );
               })}
-              <span className={s.mapLabel} style={{ left: `${(data.ends.from[0] / data.width) * 100}%`, top: `${(data.ends.from[1] / data.height) * 100}%` }}>Monmouth University</span>
-              <span className={s.mapLabel} style={{ left: `${(data.ends.to[0] / data.width) * 100}%`, top: `${(data.ends.to[1] / data.height) * 100}%` }}>Johnny Mac&apos;s</span>
+              <span className={s.mapLabel} style={{ left: `${(data.ends.from[0] / data.width) * 100}%`, top: `${(data.ends.from[1] / data.height) * 100}%` }}>{data.ends.fromName}</span>
+              <span className={s.mapLabel} style={{ left: `${(data.ends.to[0] / data.width) * 100}%`, top: `${(data.ends.to[1] / data.height) * 100}%` }}>{data.ends.toName}</span>
             </div>
             <div className={s.sheet}>
               <div className={s.grabber} />

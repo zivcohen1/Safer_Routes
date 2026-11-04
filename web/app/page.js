@@ -1,12 +1,12 @@
 // The landing page: what Safer Routes does, how it works, and what the model found.
-// A server component: every number and drawing is computed at build time from web/data (see lib/landing.js).
+// A server component: every number and drawing is computed at build time from web/data/county (see lib/landing.js).
 
 import Link from 'next/link';
 import s from './landing.module.css';
 import Reveal from '../components/landing/Reveal';
 import TripDemo from '../components/landing/TripDemo';
 import {
-  CONDITION_RATES, MODEL_RESULTS, NJ36, RANKING, STATS, TOWNS, networkDrawing, tripExample,
+  BUSY, CONDITION_RATES, MODEL, MODEL_RESULTS, RANKING, STATS, networkDrawing, tripExample,
 } from '../lib/landing';
 
 export const metadata = {
@@ -90,6 +90,10 @@ export default function Landing() {
   const chosen = MODEL_RESULTS.find((m) => m.chosen);
   const better = Math.round((1 - chosen.test / baseline) * 100);
   const modelRows = [...MODEL_RESULTS].sort((a, b) => a.test - b.test);
+  const tied = modelRows.filter((m) => !m.chosen && m.test === chosen.test).map((m) => m.name.toLowerCase());
+  const darkVsDay = Math.round((r.light.dark / r.light.day - 1) * 100);
+  const q = BUSY.quiet_stats;
+  const k = (n) => (Math.round(n / 1000) * 1000).toLocaleString('en-US');
 
   return (
     <div className={s.page}>
@@ -124,7 +128,7 @@ export default function Landing() {
             <Link href="/plan" className={s.btn}>Plan a trip</Link>
             <a href="#how" className={s.link}>See how it works <span aria-hidden>›</span></a>
           </div>
-          <p className={s.where}>Works today around Monmouth University, West Long Branch, New Jersey.</p>
+          <p className={s.where}>Works today on every street in Monmouth County, New Jersey.</p>
         </Reveal>
       </header>
 
@@ -134,8 +138,8 @@ export default function Landing() {
           <p className={s.kicker}>One trip, three moments</p>
           <h2 className={s.h2}>Same roads. Different answer.</h2>
           <p className={s.sub}>
-            Monmouth University to Johnny Mac&apos;s in Asbury Park. Google offers two routes of about the same length.
-            Pick a moment and see what the model says.
+            Johnny Mac&apos;s in Asbury Park back to Monmouth University: two routes of about the same length. In the rain at
+            noon, one is safer. Late on a Saturday night, it&apos;s the other one. Pick a moment and see what the model says.
           </p>
         </Reveal>
         <Reveal className={s.wrapWide} delay={100}>
@@ -172,8 +176,8 @@ export default function Landing() {
           <p className={s.kicker}>What the data says</p>
           <h2 className={s.h2}>What changes the risk.</h2>
           <p className={s.sub}>
-            Crashes per million vehicle-kilometers on the study roads, 2020–2024. Dividing by how much people drive
-            makes a busy road and a quiet road comparable.
+            Crashes per million vehicle-kilometers on all of Monmouth County&apos;s roads, 2020–2024. Dividing by how much
+            people drive makes a busy road and a quiet road comparable.
           </p>
         </Reveal>
         <div className={s.bento}>
@@ -181,7 +185,7 @@ export default function Landing() {
             <p className={s.tileKicker}>Weather</p>
             <p className={s.big}>{rainX.toFixed(1)}×</p>
             <p className={s.tileText}>Rain or snow raises the crash rate per mile driven by about {Math.round((rainX - 1) * 100)}%.</p>
-            <Bars unit="crashes per million vehicle-km" max={4.2} rows={[
+            <Bars unit="crashes per million vehicle-km" max={2.2} rows={[
               { label: 'Dry', value: r.weather.dry },
               { label: 'Rain or snow', value: r.weather.precip, hi: true },
             ]} />
@@ -189,7 +193,7 @@ export default function Landing() {
           <Reveal className={s.tile} delay={80}>
             <p className={s.tileKicker}>Time of day</p>
             <h3 className={s.tileTitle}>Mornings are calmest.</h3>
-            <Bars unit="crashes per million vehicle-km" max={3.2} rows={[
+            <Bars unit="crashes per million vehicle-km" max={1.6} rows={[
               { label: 'Morning', value: r.tod.morning, hi: true },
               { label: 'Midday', value: r.tod.midday },
               { label: 'Evening', value: r.tod.evening },
@@ -199,7 +203,7 @@ export default function Landing() {
           <Reveal className={s.tile} delay={120}>
             <p className={s.tileKicker}>Day of the week</p>
             <h3 className={s.tileTitle}>Weekends are lower, per car.</h3>
-            <Bars unit="crashes per million vehicle-km" max={3.2} rows={[
+            <Bars unit="crashes per million vehicle-km" max={1.6} rows={[
               { label: 'Weekday', value: r.daytype.weekday },
               { label: 'Weekend', value: r.daytype.weekend, hi: true },
             ]} />
@@ -207,8 +211,11 @@ export default function Landing() {
           <Reveal className={`${s.tile} ${s.tileWide}`} delay={160}>
             <p className={s.tileKicker}>Light</p>
             <h3 className={s.tileTitle}>Dark alone isn&apos;t the story.</h3>
-            <p className={s.tileText}>Most of these roads are lit. Per car, darkness by itself was not riskier here. Rain, the hour and the road matter more.</p>
-            <Bars unit="crashes per million vehicle-km" max={3.2} rows={[
+            <p className={s.tileText}>
+              Per car, dark hours were only {darkVsDay}% above daylight across the county. Rain, the hour and the road itself
+              matter far more.
+            </p>
+            <Bars unit="crashes per million vehicle-km" max={1.6} rows={[
               { label: 'Daylight', value: r.light.day },
               { label: 'Dusk or dawn', value: r.light.twilight },
               { label: 'Dark', value: r.light.dark, hi: true },
@@ -217,20 +224,22 @@ export default function Landing() {
           <Reveal className={`${s.tile} ${s.tileDark}`} delay={200}>
             <div>
               <p className={s.tileKicker}>Busy isn&apos;t dangerous</p>
-              <h3 className={s.tileTitle}>Route 36 has the most crashes per km. It&apos;s also the safest way back from Target.</h3>
+              <h3 className={s.tileTitle}>Route 36 has {Math.round(BUSY.crashes_per_km / q.crashes_per_km)} times the crashes per km of Parker Road. Per car, it&apos;s the lower risk.</h3>
               <p className={s.tileText}>
-                The Route 36 option has {NJ36.rawPerKmNJ36} crashes per km, against {NJ36.rawPerKmParker} via Parker Road. But Route 36 carries
-                about {(Math.round(NJ36.carsPerDay / 1000) * 1000).toLocaleString('en-US')} cars a day. Per car, it is the safest way back to
-                campus in {NJ36.safestIn} of {NJ36.of} conditions.
+                {BUSY.road} had {BUSY.crashes_per_km} crashes per km, 2019–2024, against {q.crashes_per_km} on Parker Road. But it carries
+                about {k(BUSY.aadt)} cars a day in each direction; Parker Road about {k(q.aadt)}. Divide by the driving and the model
+                puts Parker Road {Math.round((q.risk_per_km / BUSY.risk_per_km - 1) * 100)}% higher, per car.
+                Counting crashes alone mostly measures traffic.
               </p>
             </div>
             <div className={s.compare}>
-              <span className={s.compareLabel}>Crashes per km, 2019–2024 (complete town-years)</span>
-              <div className={s.compareBar}><span style={{ width: '86%' }} /><b>{NJ36.rawPerKmNJ36}</b></div>
-              <div className={`${s.compareBar} ${s.compareMuted}`}><span style={{ width: `${(NJ36.rawPerKmParker / NJ36.rawPerKmNJ36) * 86}%` }} /><b>{NJ36.rawPerKmParker}</b></div>
+              <span className={s.compareLabel}>Crashes per km, 2019–2024</span>
+              <div className={s.compareBar}><span style={{ width: '86%' }} /><b>{BUSY.crashes_per_km}</b></div>
+              <div className={`${s.compareBar} ${s.compareMuted}`}><span style={{ width: `${(q.crashes_per_km / BUSY.crashes_per_km) * 86}%` }} /><b>{q.crashes_per_km}</b></div>
+              <span className={s.compareLabel}>Predicted risk per car ({BUSY.condition})</span>
+              <div className={s.compareBar}><span style={{ width: `${(BUSY.risk_per_km / q.risk_per_km) * 86}%` }} /><b>{BUSY.risk_per_km.toFixed(2)}</b></div>
+              <div className={`${s.compareBar} ${s.compareMuted}`}><span style={{ width: '86%' }} /><b>{q.risk_per_km.toFixed(2)}</b></div>
               <p className={s.compareKey}><i className={s.keyA} />Route 36 <i className={s.keyB} />Parker Road</p>
-              <span className={s.compareLabel}>Safest option, per car</span>
-              <p className={s.compareBig}>{NJ36.safestIn} of {NJ36.of} <small>conditions: Route 36</small></p>
             </div>
           </Reveal>
         </div>
@@ -240,9 +249,10 @@ export default function Landing() {
       <section className={s.section} id="model">
         <Reveal className={s.wrap}>
           <p className={s.kicker}>The model</p>
-          <h2 className={s.h2}>Six models. One honest test.</h2>
+          <h2 className={s.h2}>Five models. One honest test.</h2>
           <p className={s.sub}>
-            Each model learned from 2020–2024. We chose the winner on 2024, then tested it once on 2025, a year it had never seen.
+            We picked the winner with cross-validation by year: train on the earlier years, check on the next one, three times
+            (2022, 2023, 2024). Then we retrained it on 2020–2024 and tested it once on 2025, a year it had never seen.
             The same way the app is used: predicting the future from the past.
           </p>
         </Reveal>
@@ -250,11 +260,11 @@ export default function Landing() {
         <Reveal className={s.timeline} delay={60}>
           {[
             ['2019', 'History', 'Only for “past crashes” on each road'],
-            ['2020–2023', 'Learn', 'Models fit their settings'],
-            ['2024', 'Choose', 'Best settings and best model'],
+            ['2020–2021', 'Learn', 'Every fold starts with these'],
+            ['2022–2024', 'Cross-validate', 'Learn the years before, check the next: 3 folds'],
             ['2025', 'Test once', 'Never seen before'],
           ].map(([years, title, text], i) => (
-            <div key={years} className={`${s.tl} ${i === 3 ? s.tlTest : ''}`} style={{ flexGrow: i === 1 ? 4 : 1 }}>
+            <div key={years} className={`${s.tl} ${i === 3 ? s.tlTest : ''}`} style={{ flexGrow: [1, 2, 3, 1][i] }}>
               <span className={s.tlBar} />
               <b>{years}</b>
               <span>{title}</span>
@@ -267,16 +277,17 @@ export default function Landing() {
           <Reveal className={s.card}>
             <h3 className={s.cardTitle}>Error on unseen 2025</h3>
             <p className={s.cardSub}>Poisson deviance, lower is better</p>
-            <Bars unit="Poisson deviance on 2025" max={0.5} digits={3} rows={modelRows.map((m) => ({
+            <Bars unit="Poisson deviance on 2025" max={0.13} digits={4} rows={modelRows.map((m) => ({
               label: m.chosen ? `${m.name} (chosen)` : m.name, value: m.test, hi: m.chosen,
             }))} />
             <p className={s.cardNote}>
-              The random forest made {better}% less error than the baseline, which gives every road the same rate.
-              XGBoost scored a hair better on 2025, but we had already chosen on 2024. Switching after seeing the test would be cheating.
+              {chosen.name} made {better}% less error than the baseline, which gives every road the same rate in each condition.
+              It was picked by cross-validation before anyone looked at 2025.
+              {tied.length > 0 && ` ${tied.join(' and ').replace(/^./, (c) => c.toUpperCase())} tied it on the test; we kept the cross-validation pick, because switching after seeing the test would be cheating.`}
             </p>
           </Reveal>
           <Reveal className={s.card} delay={80}>
-            <h3 className={s.cardTitle}>Is 67% good?</h3>
+            <h3 className={s.cardTitle}>Is {Math.round(RANKING.test)}% good?</h3>
             <p className={s.cardSub}>Pick two road segments at random. How often does the model say which one had more crashes per car?</p>
             <Bars unit="% of segment pairs ranked correctly" max={100} digits={0} rows={[
               { label: 'Coin flip', value: 50 },
@@ -285,8 +296,8 @@ export default function Landing() {
               { label: 'Training years', value: RANKING.train },
             ]} />
             <p className={s.cardNote}>
-              Crashes are rare and partly random: in 95% of our rows (one road piece, one condition, one year) there was no crash at all. Even a model that knew every road&apos;s true risk
-              would get only about {RANKING.ceiling}% right on one year of crashes. On 2025 ours gets {Math.round(RANKING.test)}%, most of the way there.
+              Crashes are rare and partly random: in 99% of our rows (one road piece, one condition, one year) there was no crash at all. Even a model that knew every road&apos;s true risk
+              would get only about {Math.round(RANKING.ceiling)}% right on one year of crashes. On 2025 ours gets {Math.round(RANKING.test)}%, most of the way there.
               The training score is higher, as it always is; the test year is the honest number.
             </p>
           </Reveal>
@@ -301,10 +312,10 @@ export default function Landing() {
         </Reveal>
         <div className={s.sources}>
           {[
-            ['NJDOT crash records', `${STATS.crashes.toLocaleString('en-US')} police-reported crashes, ${STATS.years}, in the ${STATS.towns} towns the trips cross. Time, place, light, weather, severity, alcohol.`],
-            ['NJDOT traffic counts', `${STATS.trafficCounts} count stations (TCDS). How many cars use each road, so busy roads aren’t flagged just for being busy.`],
+            ['NJDOT crash records', `${STATS.crashes.toLocaleString('en-US')} police-reported crashes, ${STATS.years}, in all ${STATS.towns} towns of Monmouth County. Time, place, light, weather, severity, alcohol.`],
+            ['NJDOT traffic counts', `${STATS.stations} count stations (TCDS) in and around the county. How many cars use each road, so busy roads aren’t flagged just for being busy.`],
             ['Open-Meteo weather', 'Hourly rain and snow, 2019–2025, to know which hours were wet when the crashes happened.'],
-            ['OpenStreetMap', `The road network: ${STATS.routes} routes rebuilt and cut into ${STATS.segments} shared road segments of about 200 m.`],
+            ['OpenStreetMap', `The road network: every drivable street in the county, ${STATS.road_km.toLocaleString('en-US')} km cut into ${STATS.segments.toLocaleString('en-US')} segments of about 200 m.`],
             ['National Weather Service', 'The hourly forecast for your trip, live. Free and public, no key needed.'],
             ['Google Maps', 'Your route options, travel times and the map. We add the safety check on top.'],
           ].map(([title, text], i) => (
@@ -315,8 +326,8 @@ export default function Landing() {
           ))}
         </div>
         <Reveal className={s.numbers}>
-          <div><b>{STATS.routeCrashes.toLocaleString('en-US')}</b><span>crashes on the study roads</span></div>
-          <div><b>{STATS.geocoded}%</b><span>of crashes without coordinates placed back on the map, {STATS.geocodeErrorM} m median error</span></div>
+          <div><b>{(Math.round((STATS.located / STATS.crashes) * 1000) / 10)}%</b><span>of crashes on the map, after placing {STATS.placed.toLocaleString('en-US')} that had no coordinates ({STATS.geocodeErrorM} m median error)</span></div>
+          <div><b>{STATS.attached.toLocaleString('en-US')}</b><span>crashes matched to a road segment, {Math.round((STATS.attached / STATS.located) * 100)}% of those on the map</span></div>
           <div><b>{STATS.rows.toLocaleString('en-US')}</b><span>rows to learn from: road segment × condition × year</span></div>
           <div><b>{STATS.conditions}</b><span>conditions: light × weather × time of day × weekday or weekend</span></div>
         </Reveal>
@@ -327,22 +338,28 @@ export default function Landing() {
         <div className={s.coverage}>
           <Reveal className={s.coverageText}>
             <p className={s.kicker}>Where it works today</p>
-            <h2 className={s.h2Left}>Around campus, for now.</h2>
+            <h2 className={s.h2Left}>Every street in Monmouth County.</h2>
             <p className={s.subLeft}>
-              The crash model covers {STATS.segments} road segments, {STATS.roadKm} km of road, across eight towns:
-              {' '}{TOWNS.join(', ')}. Outside that area, the app still shows Google&apos;s routes and marks them “No crash data”.
+              The crash model covers all {STATS.segments.toLocaleString('en-US')} road segments, {STATS.road_km.toLocaleString('en-US')} km
+              of road, in the county&apos;s {STATS.towns} towns: highways, county roads and side streets alike. Whatever route Google
+              suggests inside the county, every block of it has a score. Outside the county, the app still shows Google&apos;s routes
+              and marks them “No crash data”.
+            </p>
+            <p className={s.subLeft}>
+              One known gap: the Garden State Parkway has no public traffic counts, so its traffic is estimated from its lanes.
             </p>
             <p className={s.subLeft}>
               Safer Routes is guidance from past crashes, not a guarantee. The road in front of you always comes first.
             </p>
           </Reveal>
           <Reveal className={s.coverageMap} delay={100}>
-            <svg viewBox={`0 0 ${net.width} ${net.height}`} role="img" aria-label="The study road network around Monmouth University">
-              {net.roads.map((rd, i) => <path key={i} d={rd.d} stroke={rd.main ? '#0071e3' : '#7fb2f0'} strokeWidth={rd.main ? 3.2 : 2.2} fill="none" strokeLinecap="round" />)}
-              {net.places.map((p) => (
+            <svg viewBox={`0 0 ${net.width} ${net.height}`} role="img" aria-label="Monmouth County, New Jersey, with its main roads">
+              <path d={net.outline} fill="#e8f1fc" stroke="#7fb2f0" strokeWidth="2" strokeLinejoin="round" />
+              {net.roads.map((d, i) => <path key={i} d={d} stroke="#0071e3" strokeWidth="1.8" fill="none" strokeLinecap="round" strokeLinejoin="round" />)}
+              {net.places.filter((p) => p.key === 'CAMPUS').map((p) => (
                 <g key={p.key}>
                   <circle cx={p.x} cy={p.y} r="6" fill="#fff" stroke="#1d1d1f" strokeWidth="3" />
-                  <text x={p.x + (p.key === 'TARGET' ? 10 : -10)} y={p.y - 10} textAnchor={p.key === 'TARGET' ? 'start' : 'end'} className={s.placeText}>{p.name}</text>
+                  <text x={p.x - 10} y={p.y - 10} textAnchor="end" className={s.placeText}>{p.name}</text>
                 </g>
               ))}
             </svg>

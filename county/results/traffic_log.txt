@@ -1,0 +1,31 @@
+TCDS stations: 765 with a count; left out as not believable for their road class: 4
+station_id                 road     fclass_name   aadt  aadt_year
+    120043 Keyport-Holmdel Road  Minor arterial  69129       2017
+    120045           Stone Road Major collector 103480       2018
+    120046        Monroe Avenue Major collector 103715       2017
+    120049          Main Street  Minor arterial  88245       2017
+TCDS stations with a count: 759 (latest count year: {2012: 37, 2013: 7, 2015: 6, 2016: 7, 2017: 17, 2018: 52, 2019: 106, 2024: 2, 2025: 525})
+Stations placed on their own road segment (within 120 m): 670 of 759
+One-way sides of divided roads: 3,099 segments (their counted AADT halved)
+Typical AADT per lane on counted segments: {'motorway': 10340, 'motorway_link': 2330, 'primary': 6294, 'residential': 599, 'secondary': 3534, 'tertiary': 2609, 'trunk': 8997}
+Segments with a count on their own road within 2 km: 6,625 of 37,680 (17.6%); median distance to the station 498 m
+
+By road type (counted share, and median AADT after estimates):
+                segments counted  median_aadt
+highway                                      
+residential        25003      2%       1000.0
+tertiary            4730     48%       5218.0
+primary             1606     71%      12589.0
+secondary           1555     67%       7068.0
+motorway            1497     25%      25112.0
+trunk               1217     89%      19665.0
+motorway_link        679     16%       2330.0
+trunk_link           605      2%       8000.0
+unclassified         484      1%       2500.0
+primary_link         153      0%       8000.0
+tertiary_link         72      1%       2500.0
+secondary_link        54      0%       4000.0
+living_street         25      4%        300.0
+
+Km of road with a counted AADT: 1,298 of 6,570 km
+-> /tmp/claude-0/-home-claude/f1bf1fe0-157f-5c69-86b1-c89da3d99cd7/scratchpad/county/data/segment_info.csv

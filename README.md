@@ -4,27 +4,30 @@ Navigation apps pick the fastest route, not the safest. Safer Routes predicts cr
 under the current conditions (light, weather, time of day, weekday or weekend), adjusts for how much traffic each road
 carries, and tells you which of Google Maps' route options is safer, and why.
 
-Pilot area: Monmouth University (West Long Branch, NJ) to and from Johnny Mac's (Asbury Park), The Bluffs (Long Branch)
-and Target (Eatontown): 6 trips, 16 route options, 196 shared road segments.
+Coverage: **every drivable street in Monmouth County, NJ**: 37,680 road segments, 6,570 km, 53 towns. The method was
+built first on a pilot of 16 routes around Monmouth University (196 segments); the county pipeline is in `county/`.
+`docs/GUIDE.md` explains both (section 14 for the county).
 
 Machine learning class project, Ziv Cohen, Monmouth University.
 
 **Full explanation of the data, the model and the app: [docs/GUIDE.md](docs/GUIDE.md).**
 
-## Results
+## Results (county version, used by the app)
 
 | | |
 |---|---|
-| Data | 18,917 NJDOT crashes, 2019–2025; 2,436 on the route segments |
-| Modeling table | 30,304 rows = segment × condition (32) × year |
-| Split | train 2020–2024 (78% of rows), test on unseen 2025 (22%); 2019 only as history for past-crash features |
-| Best model | Random forest, chosen on 2024; 14% less error (Poisson deviance) than the baseline on 2025 |
-| Train vs test | ranking accuracy 80% vs 67% (a perfect model would reach about 74% on one year of random crashes) |
-| Strongest features | traffic volume, past crashes on the segment, weather |
-| Conditions | rain or snow about 1.6× riskier per vehicle-km; darkness alone not riskier; mornings safest |
-| Finding | NJ 36 has the most crashes per km, but per car the NJ 36 route is the safest way back from Target (29 of 32 conditions) |
+| Data | 110,934 NJDOT crashes in Monmouth County, 2019–2025; 95,506 attached to a road segment |
+| Modeling table | 6,660,160 rows = segment (37,680) × condition (32) × year |
+| Choosing the model | cross-validation by year: learn the years before, check 2022, 2023 and 2024 |
+| Test | once, on unseen 2025; 2019 only as history for past-crash features |
+| Best model | XGBoost (depth 6); 19% less error (Poisson deviance) than the baseline on 2025 |
+| Train vs test | ranking accuracy 76.5% vs 74.3% (a perfect model would reach about 78% on one year of random crashes) |
+| Strongest features | traffic volume, past crashes on the segment, segment length, weather |
+| Conditions | rain or snow about 1.6× riskier per vehicle-km; darkness alone barely riskier; mornings safest |
+| Finding | Route 36 by Target has 14× Parker Road's crashes per km, but lower risk per car |
 
-Full numbers: `Safer_Routes_script_output.txt`, `model_comparison.csv`, `check_fit_output.txt`, `route_risk.csv`.
+Full numbers: `county/WORKLOG.md`, `county/results/`. Pilot results (16 routes): `docs/GUIDE.md` sections 5–6,
+`Safer_Routes_script_output.txt`, `model_comparison.csv`, `check_fit_output.txt`, `route_risk.csv`.
 
 ## What is in this repository
 
@@ -36,7 +39,8 @@ attach_crashes.py       4. attach crashes to road segments              -> crash
 build_model_table.py    5. segment x condition x year table, with traffic exposure -> model_table.csv
 train_models.py         6. train and compare 6 models, test on 2025, label routes -> model_comparison.csv, route_risk.csv
 check_fit.py            7. training vs test check, models combined, 2019 in training -> check_fit_output.txt
-export_for_app.py       8. score every segment in every condition for the app -> web/data/*.json
+export_for_app.py       8. score every segment in every condition for the app -> web/data/*.json (pilot)
+county/                 the county pipeline, steps 1-8, and WORKLOG.md -> web/data/county/ (used by the app)
 traffic_counts.csv      NJDOT TCDS traffic counts (AADT) used for exposure
 weather_hourly.csv      Open-Meteo hourly rain and snow, 2019–2025
 web/                    the Next.js app (deploys to Vercel): landing page at /, trip planner at /plan
@@ -80,8 +84,9 @@ Steps 1–4 need the raw NJDOT crash files and the OpenStreetMap download; their
    selected route is colored by risk: green lower, orange medium, red higher, blue where we have no crash data.
    On phones the map sits between the search and the route list.
 
-Crash data covers the 196 road segments of the pilot area around Monmouth University. A route mostly outside it shows
-"No crash data" instead of a verdict. Without a Google key the app still works for the pilot trips (study routes).
+Crash data covers every drivable street in Monmouth County (37,680 segments, stored as 384 map tiles in
+`web/data/county`; a trip loads only the tiles around it). A route mostly outside the county shows "No crash data"
+instead of a verdict. Without a Google key the app still works for the pilot trips (study routes).
 
 
 ## Data sources
@@ -89,19 +94,21 @@ Crash data covers the 196 road segments of the pilot area around Monmouth Univer
 - NJDOT crash records, 2019–2025: https://www.nj.gov/transportation/refdata/accident/
 - NJDOT Traffic Count Data System (TCDS): https://njdot.public.ms2soft.com/tcds/tsearch.asp?loc=Njdot&mod=TCDS
 - Open-Meteo historical weather: https://open-meteo.com/en/docs/historical-weather-api
-- OpenStreetMap via OSMnx: https://www.openstreetmap.org
+- OpenStreetMap via OSMnx (pilot) and the Geofabrik New Jersey extract (county): https://www.openstreetmap.org,
+  https://download.geofabrik.de/north-america/us/new-jersey.html
 - App map without a Google key: Esri World Imagery (satellite) and OpenStreetMap tiles
 - Live: Google Routes API, National Weather Service API (https://api.weather.gov)
 
 ## Assumptions and limits
 
 - Severity weights: property damage 1, possible injury 2, minor injury 3, serious injury or fatal 6.
-- Traffic: each segment uses the nearest TCDS count on its own road within 2 km (174 of 196 segments); the rest use a
-  typical value for their road type. A typical weekday / weekend hourly pattern splits daily traffic into hours.
-  Three counts are from 2019; Deal Lake Dr and Ocean Ave borrow the nearest count on the same road.
-- Town-years with missing police reports are left out: West Long Branch 2021–23, Eatontown 2023, Allenhurst 2023–25,
-  Asbury Park 2025, Long Branch 2019–23.
-- Only the 196 study segments are scored; a Google route mostly on other roads is shown as "not covered".
+- Traffic: each segment uses the nearest TCDS count on its own road within 2 km (6,625 of 37,680 segments, the busy
+  roads that hold 58% of the crashes); each side of a divided road gets half the count; the rest get lanes × the
+  county's typical count per lane for their road type, residential streets 1,000 cars a day. A typical weekday /
+  weekend hourly pattern splits daily traffic into hours. The Garden State Parkway has no public mainline count, so
+  its traffic is estimated (probably too low, so its risk per car is probably too high).
+- Town-years with missing police reports are found automatically and left out: 40 town-years, 2.9% of crashes.
+- Only Monmouth County is scored; a Google route mostly outside it is shown as "not covered".
 - Results are associations from past crashes, not causes, and the app gives guidance, not a guarantee.
 
 ## Use of AI tools

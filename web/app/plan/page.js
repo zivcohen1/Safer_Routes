@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import meta from '../../data/meta.json';
+import meta from '../../data/county/meta.json';
 import Icon from '../../components/Icons';
 import RouteMap, { LABEL_COLORS, VERDICTS } from '../../components/RouteMap';
 
@@ -221,11 +221,12 @@ export default function Home() {
         <details className="about">
           <summary><Icon name="help" size={18} />How Safer Routes works</summary>
           <p>
-            A {meta.model.name.toLowerCase()} trained on NJDOT crash records ({meta.model.train_years}), weighted by severity and divided by
-            traffic, predicts each road segment&apos;s crash risk for the light, weather, time of day and day of the week. Tested on
-            unseen {meta.model.test_year} crashes, it made {Math.round(meta.model.improvement_vs_baseline * 100)}% less error than a simple
-            baseline. We match each Google route to those road segments and add up the risk along the way. Crash data covers the
-            pilot area around Monmouth University. This is guidance based on past crashes, not a guarantee.
+            A machine learning model ({meta.model.name}) trained on {meta.stats.crashes.toLocaleString('en-US')} NJDOT crash records
+            ({meta.model.train_years}), weighted by severity and divided by traffic, predicts the crash risk of each of
+            the county&apos;s {meta.stats.segments.toLocaleString('en-US')} road segments for the light, weather, time of day and day of
+            the week. Tested on unseen {meta.model.test_year} crashes, it made {Math.round(meta.model.improvement_vs_baseline * 100)}% less
+            error than a simple baseline. We match each Google route to those road segments and add up the risk along the way. Crash
+            data covers every street in Monmouth County, New Jersey. This is guidance based on past crashes, not a guarantee.
           </p>
         </details>
       </section>
