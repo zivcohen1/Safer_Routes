@@ -283,7 +283,8 @@ def main():
                   "test_ranking": round(float(best["test_ranking"]), 3), "train_ranking": round(float(best["train2024_ranking"]), 3),
                   "ceiling_ranking": round(ceiling, 3), "test_D2": round(float(best["test_D2"]), 3),
                   "train_D2": round(float(best["train2024_D2"]), 3),
-                  "comparison": [{"name": r["model"], "test": round(float(r["test_deviance"]), 4), "cv": round(float(r["cv_deviance"]), 4)}
+                  "comparison": [{"name": r["model"], "test": round(float(r["test_deviance"]), 4), "cv": round(float(r["cv_deviance"]), 4),
+                                  "vs_baseline": round(float(r["test_vs_baseline"]), 3)}
                                  for _, r in comp.iterrows()]},
         "label_cutoffs": {"safe_up_to": round(float(low), 3), "caution_up_to": round(float(high), 3),
                           "unit": "risk per km = expected severity-weighted crashes per million vehicle-km"},

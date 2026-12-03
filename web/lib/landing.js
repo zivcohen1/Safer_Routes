@@ -14,6 +14,7 @@ const overview = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'data', 'co
 export const MODEL = meta.model;
 export const MODEL_RESULTS = meta.model.comparison.map((m) => ({
   name: m.name, test: m.test, chosen: m.name === meta.model.name, baseline: m.name.startsWith('Condition average'),
+  vsBaseline: m.vs_baseline ?? 1 - m.test / meta.model.baseline_test_deviance,   // share of the baseline's 2025 error removed
 }));
 export const RANKING = { train: meta.model.train_ranking * 100, test: meta.model.test_ranking * 100, ceiling: meta.model.ceiling_ranking * 100 };
 // located / placed: from step 2 (crashes_geocoded.csv: 64,151 came with coordinates, 40,891 were placed from mileposts

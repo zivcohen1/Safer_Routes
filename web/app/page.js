@@ -19,15 +19,15 @@ export const metadata = {
 const REPO = 'https://github.com/zivcohen1/Safer_Routes';
 
 // One horizontal bar chart: thin bars from one baseline, value at the tip, the bar the story is about in blue
-function Bars({ rows, max, unit, digits = 2 }) {
+function Bars({ rows, max, unit, digits = 2, suffix = '' }) {
   return (
     <div className={s.bars} role="table" aria-label={unit}>
       {rows.map((r) => (
-        <div key={r.label} className={s.barRow} role="row" title={`${r.label}: ${r.value.toFixed(digits)} ${unit}`}>
+        <div key={r.label} className={s.barRow} role="row" title={`${r.label}: ${r.value.toFixed(digits)}${suffix} ${unit}`}>
           <span className={s.barLabel} role="cell">{r.label}</span>
           <span className={s.barTrack} role="cell">
             <span className={`${s.bar} ${r.hi ? s.barHi : ''}`} style={{ width: `${(r.value / max) * 100}%` }} />
-            <span className={s.barValue}>{r.value.toFixed(digits)}</span>
+            <span className={s.barValue}>{r.value.toFixed(digits)}{suffix}</span>
           </span>
         </div>
       ))}
@@ -88,11 +88,10 @@ export default function Landing() {
   const net = networkDrawing(560);
   const r = CONDITION_RATES;
   const rainX = r.weather.precip / r.weather.dry;
-  const baseline = MODEL_RESULTS.find((m) => m.baseline).test;
   const chosen = MODEL_RESULTS.find((m) => m.chosen);
-  const better = Math.round((1 - chosen.test / baseline) * 100);
-  const modelRows = [...MODEL_RESULTS].sort((a, b) => a.test - b.test);
-  const tied = modelRows.filter((m) => !m.chosen && m.test === chosen.test).map((m) => m.name.toLowerCase());
+  const modelRows = MODEL_RESULTS.filter((m) => !m.baseline).sort((a, b) => b.vsBaseline - a.vsBaseline);
+  const pct = (v) => `${(v * 100).toFixed(1)}%`;
+  const ahead = modelRows.filter((m) => m.vsBaseline > chosen.vsBaseline);   // better on 2025, but not the cross-validation pick
   const darkVsDay = Math.round((r.light.dark / r.light.day - 1) * 100);
   const q = BUSY.quiet_stats;
   const k = (n) => (Math.round(n / 1000) * 1000).toLocaleString('en-US');
@@ -285,21 +284,21 @@ export default function Landing() {
 
         <div className={s.modelGrid}>
           <Reveal className={s.card}>
-            <h3 className={s.cardTitle}>Error on unseen 2025</h3>
-            <p className={s.cardSub}>Poisson deviance, lower is better</p>
-            <Bars unit="Poisson deviance on 2025" max={0.13} digits={4} rows={modelRows.map((m) => ({
-              label: m.chosen ? `${m.name} (chosen)` : m.name, value: m.test, hi: m.chosen,
+            <h3 className={s.cardTitle}>Better than a simple guess?</h3>
+            <p className={s.cardSub}>How much less error each model made on 2025, a year none of them saw, than a baseline that gives every road the same rate</p>
+            <Bars unit="less error than the baseline on 2025" max={25} digits={1} suffix="%" rows={modelRows.map((m) => ({
+              label: m.chosen ? `${m.name} (chosen)` : m.name, value: m.vsBaseline * 100, hi: m.chosen,
             }))} />
             <p className={s.cardNote}>
-              {chosen.name} made {better}% less error than the baseline, which gives every road the same rate in each condition.
-              It was picked by cross-validation before anyone looked at 2025.
-              {tied.length > 0 && ` ${tied.join(' and ').replace(/^./, (c) => c.toUpperCase())} tied it on the test; we kept the cross-validation pick, because switching after seeing the test would be cheating.`}
+              Error means how far the predicted crashes were from the real 2025 crashes, road piece by road piece.
+              {' '}{chosen.name} was picked by cross-validation on 2020–2024, before anyone looked at 2025.
+              {ahead.length > 0 && ` On 2025, ${ahead.map((m) => `${m.name.toLowerCase()} (${pct(m.vsBaseline)})`).join(' and ')} came out slightly ahead of it (${pct(chosen.vsBaseline)}); we kept the cross-validation pick, because switching after seeing the test would be cheating.`}
             </p>
           </Reveal>
           <Reveal className={s.card} delay={80}>
             <h3 className={s.cardTitle}>Is {Math.round(RANKING.test)}% good?</h3>
             <p className={s.cardSub}>Pick two road segments at random. How often does the model say which one had more crashes per car?</p>
-            <Bars unit="% of segment pairs ranked correctly" max={100} digits={0} rows={[
+            <Bars unit="of segment pairs ranked correctly" max={100} digits={0} suffix="%" rows={[
               { label: 'Coin flip', value: 50 },
               { label: 'Our model, 2025', value: RANKING.test, hi: true },
               { label: 'Perfect knowledge', value: RANKING.ceiling },
