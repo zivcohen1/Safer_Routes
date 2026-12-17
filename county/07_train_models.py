@@ -1,7 +1,7 @@
 """Step 7. Train and compare the crash-risk models with cross-validation by year, then test once on 2025.
 
 Reads  data/model_table.parquet, data/segment_info.csv, data/past_features.csv, data/conditions.csv
-Writes data/model_comparison.csv   every model: settings, cross-validation score, 2025 test scores, training scores
+Writes data/model_comparison.csv   every model: settings, CV score, 2025 test scores (+ the proposal's metrics), training scores
        data/feature_importance.csv
        data/predictions_2025.csv   predicted vs actual 2025 weighted crashes per segment (chosen model)
        data/chosen_model.pkl       the chosen model, refit on 2020-2024 (used by 08_export_for_app.py)
@@ -34,7 +34,7 @@ import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
 from sklearn.linear_model import PoissonRegressor
-from sklearn.metrics import mean_poisson_deviance
+from sklearn.metrics import mean_absolute_error, mean_poisson_deviance, mean_squared_error, r2_score
 from xgboost import XGBRegressor
 
 warnings.filterwarnings("ignore")
@@ -309,7 +309,7 @@ def main():
             "test_D2": d2(test["weighted"].to_numpy(), mu), "train2024_D2": d2(last["weighted"].to_numpy(), mu_tr),
             "test_ranking": ranking(seg_t["y"].to_numpy(), seg_t["mu"].to_numpy(), seg_t["e"].to_numpy(), rng),
             "train2024_ranking": ranking(seg_tr["y"].to_numpy(), seg_tr["mu"].to_numpy(), seg_tr["e"].to_numpy(), rng),
-            "test_top1pct_found": top,
+            "test_top1pct_found": top, **proposal_metrics(test["weighted"].to_numpy(), mu, seg_t),
         })
         print(f"  -> {name}: chosen {params}, 2025 deviance {results[-1]['test_deviance']:.4f}, "
               f"ranking {results[-1]['test_ranking']:.3f} [{time.time() - t0:.0f}s]", flush=True)
@@ -362,7 +362,23 @@ def main():
     print(imp.head(10).map(lambda v: f"{v:+.1%}").to_string())
     with open(DATA / "chosen_model.pkl", "wb") as f:
         pickle.dump({"name": best_name, "model": best, "features": F}, f)
+    extra = ["model", "test_deviance", "test_MAE", "test_RMSE", "test_R2", "segment_R2", "segment_rank_corr", "top10pct_overlap"]
+    print("\nThe proposal's metrics on 2025 (lower deviance, MAE and RMSE are better; higher R2, rank correlation and overlap"
+          " are better):")
+    print(comp[extra].round(4).to_string(index=False))
     print(f"Done in {time.time() - t0:.0f}s")
+
+
+def proposal_metrics(y, mu, seg):
+    """The extra 2025 metrics named in the October proposal, defined as in the pilot's train_models.py: MAE, RMSE and R2
+    on every row (one segment, one condition), then on each segment's 2025 total: R2, Spearman rank correlation, and the
+    share of the 10% of segments with the most weighted crashes that the model also puts in its top 10%.
+    No random numbers are drawn here, so adding these does not change any other score."""
+    from scipy.stats import spearmanr
+    k = max(1, round(len(seg) * 0.10))
+    return {"test_MAE": mean_absolute_error(y, mu), "test_RMSE": mean_squared_error(y, mu) ** 0.5, "test_R2": r2_score(y, mu),
+            "segment_R2": r2_score(seg["y"], seg["mu"]), "segment_rank_corr": spearmanr(seg["y"], seg["mu"]).statistic,
+            "top10pct_overlap": len(set(seg["y"].nlargest(k).index) & set(seg["mu"].nlargest(k).index)) / k}
 
 
 if __name__ == "__main__":
